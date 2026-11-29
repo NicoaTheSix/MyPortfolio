@@ -57,7 +57,7 @@ for (const group of pageGroups) {
 }
 export const seoPages = [...pageSeo.keys()];
 export const seoImages = [...new Set(pageGroups.map(group => group.image))];
-export const languagePairs = [...pageGroups.map(group => [group.folder + 'index.html', group.folder + 'en/index.html']), ['blog/index.html', 'blog/en/index.html']];
+export const languagePairs = [...pageGroups.map(group => [group.folder + 'index.html', group.folder + 'en/index.html']), ['blog/index.html', 'blog/en/index.html'], ['desktiles/privacy/index.html', 'desktiles/en/privacy/index.html']];
 
 const attr = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const marker = /[ \t]*<!-- portfolio-seo:start -->[\s\S]*?<!-- portfolio-seo:end -->\r?\n?/g;

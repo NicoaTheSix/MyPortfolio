@@ -94,6 +94,16 @@ try {
   }
 } catch(error) { if(error.code!=='ENOENT')throw error; }
 
+// DeskTile privacy public files
+try {
+  const manifest=JSON.parse(await readFile(path.join(root,'desktiles/privacy-source-manifest.json'),'utf8'));
+  for(const relative of manifest.publicFiles) {
+    const absolute=path.resolve(root,'desktiles',relative);
+    if(!absolute.startsWith(path.join(root,'desktiles')+path.sep))throw new Error('Privacy manifest path invalid');
+    publicFiles.add('desktiles/'+relative);
+  }
+} catch(error) {if(error.code!=='ENOENT')throw error;}
+
 // Christmas archive public files
 try {
   const manifest=JSON.parse(await readFile(path.join(root,'christmas/source-manifest.json'),'utf8'));

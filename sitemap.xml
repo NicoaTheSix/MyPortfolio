@@ -115,6 +115,12 @@
     <loc>https://nicoathesix.github.io/MyPortfolio/desktiles/en/mac.html</loc>
   </url>
   <url>
+    <loc>https://nicoathesix.github.io/MyPortfolio/desktiles/en/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://nicoathesix.github.io/MyPortfolio/desktiles/privacy/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nicoathesix.github.io/MyPortfolio/desktiles/en/privacy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nicoathesix.github.io/MyPortfolio/desktiles/privacy/" />
+  </url>
+  <url>
     <loc>https://nicoathesix.github.io/MyPortfolio/desktiles/en/readme.html</loc>
   </url>
   <url>
@@ -128,6 +134,12 @@
   </url>
   <url>
     <loc>https://nicoathesix.github.io/MyPortfolio/desktiles/mac.html</loc>
+  </url>
+  <url>
+    <loc>https://nicoathesix.github.io/MyPortfolio/desktiles/privacy/</loc>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="https://nicoathesix.github.io/MyPortfolio/desktiles/privacy/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nicoathesix.github.io/MyPortfolio/desktiles/en/privacy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nicoathesix.github.io/MyPortfolio/desktiles/privacy/" />
   </url>
   <url>
     <loc>https://nicoathesix.github.io/MyPortfolio/desktiles/readme.html</loc>

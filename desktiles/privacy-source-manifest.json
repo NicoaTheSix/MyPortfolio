@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "project": "DeskTile privacy policy",
+  "updated": "2026-11-29",
+  "sourceCommit": "de3d0639b61e09a7115ebeae5d6afb1a92cf74cd",
+  "sourceInstruction": "b17c84059a6f2d3e",
+  "documents": [
+    {
+      "language": "zh-Hant",
+      "source": "zh-tw.md",
+      "sha256": "6fc5ebe19fa4a454aa2be672bbf47acfab38489217fcdb59492e5dc8024d0ddd",
+      "html": "privacy/index.html",
+      "htmlSha256": "abbeea9853c9a91ed7b78cff1f5afa1308043c8e4ed18954b5817dcc163c66c0"
+    },
+    {
+      "language": "en",
+      "source": "en-us.md",
+      "sha256": "8d2e4eb8400aed02a5cd90c23745a1862c38d0f0f6a197670df92b2dfbb037d6",
+      "html": "en/privacy/index.html",
+      "htmlSha256": "0a23bd58f09aaf546a3cff3b1796ad58ab4ece3caecbc74b0ccb948af71ccb44"
+    }
+  ],
+  "generatedHtml": [
+    "privacy/index.html",
+    "en/privacy/index.html"
+  ],
+  "publicFiles": [
+    "privacy/index.html",
+    "en/privacy/index.html",
+    "privacy/privacy.css",
+    "privacy-source-manifest.json"
+  ]
+}
