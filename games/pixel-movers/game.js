@@ -2,7 +2,7 @@ import {LEVELS,COLORS} from './levels.js?v=extreme';
 import {BANK} from './bank.js?v=extreme';
 import {selectSet,freshSeed} from './sets.js?v=extreme';
 import {createGame,exposed,jobs,state,dispatch,step,undo,waitingReason,reset} from './rules.js?v=extreme';
-import {hintSnapshot,hintFingerprint} from './hints.js?v=hint1';
+import {hintSnapshot,hintFingerprint} from './hints.js?v=hint2';
 const $=s=>document.querySelector(s),directions={all:'全部',N:'上口↓',E:'右口←',S:'下口↑',W:'左口→'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const label=c=>COLORS[c].name+COLORS[c].symbol;
@@ -22,14 +22,16 @@ function requestHint(){
  const finish=result=>{
   if(request!==hintRequest||fingerprint!==hintFingerprint(g))return;
   stopHintWorker();$('#hint').disabled=false;$('#hint').textContent='? 提示';
-  if(result.status==='move'&&Number.isInteger(result.column)&&g.queues[result.column]?.length){
+  if(result.status==='timing'||result.proof==='exact-winning-continuation'){
+   hintMessage('這個盤面仍可通關，但需要在機器人搬運中接著派隊。目前沒有可供「派一隊、等搬完、再看提示」的安全單步提示，因此不標記下一隊。'+(g.undoLeft&&g.before?'可以試著復原上一隊（不保證回到能逐步提示的局面），或重試本關，保留同圖重新規劃。':'可以重試本關，保留同圖重新規劃。'),'timing');
+  }else if(result.status==='move'&&Number.isInteger(result.column)&&g.queues[result.column]?.length){
    hintColumn=result.column;const team=g.queues[hintColumn][0];
    hintMessage(`提示：第 ${hintColumn+1} 列 ${label(team.color)}隊，載量 ${team.total}，${directions[team.entry]}。這一步仍有完整通關路線。按隊伍才會出發。`,'move');markHint();
   }else if(result.status==='dead')hintMessage('已驗證目前盤面沒有通關路線。'+(g.undoLeft&&g.before?'可試著復原最後一隊，但不保證救回；若錯在更早，請重試本關。':'請重試本關，保留同圖重新規劃。'),'dead');
   else hintMessage('這次未能在計算上限內確認下一步，結果未知，不代表無解。可以稍後再按提示，或自己繼續規劃。','unknown');
  };
  try{
-  hintWorker=new Worker(new URL('./hint-worker.js?v=hint1',import.meta.url),{type:'module'});
+  hintWorker=new Worker(new URL('./hint-worker.js?v=hint2',import.meta.url),{type:'module'});
   hintWorker.onmessage=({data})=>{if(data.request===request)finish(data);};
   hintWorker.onerror=()=>finish({status:'unknown'});
   hintTimeout=setTimeout(()=>finish({status:'unknown'}),6500);

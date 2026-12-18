@@ -32,6 +32,8 @@ export function solveHint(snapshot,{timeLimit=5000,maxStates=180000,now=()=>perf
   if(fast.won)return {status:'move',column:fast.column,nodes,proof:'settled-winning-continuation'};
   // Exhausting only settled routes cannot certify a dead end: timing can matter.
   const exact=search(copy(snapshot),new Map(),true);
-  return exact.won?{status:'move',column:exact.column,nodes,proof:'exact-winning-continuation'}:{status:'dead',nodes,proof:'exhaustive-dispatch-step-search'};
+  // A timing-dependent route cannot be communicated as a safe dispatch-and-wait hint.
+  // Keep the winning proof, but withhold the column rather than omit required timing.
+  return exact.won?{status:'timing',nodes,proof:'exact-winning-continuation'}:{status:'dead',nodes,proof:'exhaustive-dispatch-step-search'};
  }catch(error){if(error!==over)throw error;return {status:'unknown',nodes,reason:'budget'};}
 }
