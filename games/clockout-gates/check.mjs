@@ -1,0 +1,22 @@
+import {readFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+import {parseHTML} from 'linkedom';
+import {DURATION,GATES,createRun,tick,choose,pause,resume,preview,verdict} from './rules.js';
+const abs=file=>fileURLToPath(new URL(file,import.meta.url)),files=['index.html','game.css','game.js','rules.js','scene.js','elevator.svg'];
+const args=process.argv.slice(2),url=args.includes('--url')?args[args.indexOf('--url')+1]:null;
+console.log('[0/4] Inputs:',...files.map(abs),url||'static only');console.log('[0/4] Output: terminal validation only; no file changes.');
+const expected={LLL:[0,25,false],LLR:[4,0,true],LRL:[0,15,true],LRR:[10,0,false],RLL:[0,55,false],RLR:[2,0,true],RRL:[0,25,false],RRR:[6,0,false]};
+for(const [route,values]of Object.entries(expected)){const run=createRun(0);for(let i=0;i<3;i++){assert(choose(run,route[i]==='L'?'left':'right',i*6000+1,i));tick(run,(i+1)*6000);}tick(run,DURATION);assert.deepEqual([run.tasks,run.meeting,run.success],values,route);assert.equal(run.history.length,3);assert.equal(run.status,'ended');assert(verdict(run));}
+const missed=createRun(0);tick(missed,20000);assert.deepEqual([missed.tasks,missed.meeting,missed.success],[10,40,false]);
+const boundary=createRun(0);choose(boundary,'left',1);assert.equal(choose(boundary,'right',6000,0),false);assert.equal(boundary.gate,1);assert.equal(boundary.choice,null);assert.equal(boundary.tasks,8);
+const held=createRun(0);choose(held,'right',1000);pause(held,2500);tick(held,90000);assert.equal(held.remaining,17500);assert.equal(held.gate,0);resume(held,100000);tick(held,103500);assert.equal(held.gate,1);assert.equal(held.meeting,40);
+const fresh=createRun(123);assert.deepEqual([fresh.tasks,fresh.meeting,fresh.gate,fresh.choice,fresh.history.length,fresh.remaining],[4,10,0,null,0,20000]);assert.equal(choose(fresh,'left',20123),false);assert.equal(choose(createRun(0),'middle',10),false);assert.deepEqual(preview(createRun(0),'left'),{tasks:8,meeting:10});
+console.log('[1/4] Eight routes, success/failure, preview, no-choice penalty, stale input boundary, pause and replay passed.');
+const html=await readFile(abs('index.html'),'utf8'),doc=parseHTML(html).document;
+assert.equal(doc.documentElement.lang,'zh-Hant');assert.equal(doc.querySelectorAll('[data-lane]').length,2);assert(doc.querySelector('[data-start]'));assert(doc.querySelector('[data-replay]'));assert(doc.querySelector('[data-resume]'));assert(doc.querySelector('noscript'));assert(doc.querySelector('meta[name=viewport]'));assert.equal(doc.querySelector('[data-sound]').getAttribute('aria-pressed'),'false');assert(doc.querySelector('link[rel=stylesheet]').href.includes('?v='));
+for(const b of doc.querySelectorAll('button'))assert.equal(b.getAttribute('type'),'button');
+const source=(await Promise.all(['game.js','rules.js','scene.js'].map(f=>readFile(abs(f),'utf8')))).join('\n');assert(!/fetch\(|sendBeacon|localStorage|sessionStorage|document\.cookie|XMLHttpRequest|serviceWorker|https?:\/\//.test(source));assert(!/https?:\/\//.test(html));assert(html.includes("connect-src 'none'"));
+console.log('[2/4] Native controls, versioned stylesheet, static content, opt-in sound and no tracking/persistence verified.');
+if(url){for(const f of files){const r=await fetch(new URL(f,url),{signal:AbortSignal.timeout(20000)});assert.equal(r.status,200,f);assert.equal((await r.text()).replace(/\r\n/g,'\n'),(await readFile(abs(f),'utf8')).replace(/\r\n/g,'\n'),f+' content');if(f.endsWith('.js'))assert(/javascript/.test(r.headers.get('content-type')));}const old=await fetch(new URL('../button-bureau/',url));assert.equal(old.status,200,'existing game');const offline=await fetch(new URL('../../demos/motion-lab/',url));assert.equal(offline.status,404,'Motion Lab');console.log('[3/4] Six public files match; previous game online and Motion Lab still offline.');}else console.log('[3/4] HTTP not requested.');
+console.log('[4/4] Checks passed. Real-time gameplay and swipe require actual browser testing.');

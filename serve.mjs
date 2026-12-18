@@ -13,6 +13,7 @@ types['.webp']='image/webp';
 types['.pdf']='application/pdf';
 const publicFiles = new Set(['brand.css','index.html', 'styles.css', 'script.js', 'assets/portrait.png', 'assets/business-card.png', 'assets/services-poster.png', 'assets/favicon.svg', 'assets/social-linkedin.png', 'assets/social-github.png', 'assets/social-medium.png', 'assets/social-youtube.png']);
 for(const file of ['index.html','game.css','bureau.svg','game.js','rules.js'])publicFiles.add('games/button-bureau/'+file);
+for(const file of ['index.html','game.css','game.js','rules.js','scene.js','elevator.svg'])publicFiles.add('games/clockout-gates/'+file);
 for (const file of await readdir(path.join(root, 'assets/home-images'))) {
   if (/^[a-z0-9-]+-\d+\.webp$/.test(file)) publicFiles.add(`assets/home-images/${file}`);
 }

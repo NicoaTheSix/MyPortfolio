@@ -559,3 +559,7 @@ node .\prepare-portfolio-locales.mjs 'C:\素材\services-en.png' 'C:\素材\busi
 ## 原創手機遊戲：下班補件地獄
 
 獨立入口 `/MyPortfolio/games/button-bureau/`，雙語首頁新增遊戲卡；繁體中文遊戲原生按鈕支援單手觸控、15秒計時、補件換位、金章、暫停、結算及重玩。沒有登入、追蹤或成績儲存，音效預設關閉。五個公開資源列入 `serve.mjs` 白名單。流程、絕對輸入輸出與檢查見 [遊戲 README](games/button-bureau/README.md)。下架與遊戲分別發布，Motion Lab不恢復，其他作品不改動；正式版號維持v1.39。
+
+## 下班乘法門（獨立遊戲）
+
+新增 `/MyPortfolio/games/clockout-gates/`，20秒跑向電梯、三組左右門，可水平滑動或按鈕選門，預覽算術後果並在結算看到成功／失敗及路線。手寫原創Canvas走廊、跑者與SVG電梯標誌，不登入、不追蹤。既有《下班補件地獄》完整保留、Motion Lab維持下架。流程與絕對輸入輸出見 [遊戲README](games/clockout-gates/README.md)，測後依指示獨立部署；正式版號維持v1.39。
