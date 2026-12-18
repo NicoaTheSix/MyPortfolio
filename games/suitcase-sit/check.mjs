@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {createGame,act,attempt,reset,packed,cells} from './rules.js';
+const dir=fileURLToPath(new URL('.',import.meta.url));
+console.log('[0/4] 輸入（絕對路徑）：'+dir+'levels.js, rules.js, index.html, game.js, game.css, art.js, case.svg');
+console.log('[0/4] 輸出：終端驗證結果，不寫入檔案。');
+function action(g,type,id,extra={}){const r=act(g,{type,id,...extra});assert.equal(r.ok,true,r.message);return r;}
+function put(g,id,x,y,turn=0){for(let i=0;i<turn;i++)action(g,'rotate',id);action(g,'place',id,{x,y});}
+function compressed(g,id){put(g,id,0,0);attempt(g,'press');assert(g.items[id].compressed);}
+function solution(level){const g=createGame(level);compressed(g,['sweater','quilt','blanket'][level]);if(level===0){put(g,'shoes',2,2);put(g,'chips',3,0);put(g,'brush',5,0,1);put(g,'camera',3,2);put(g,'book',0,2);put(g,'ticket',5,3);action(g,'nest','socks');}if(level===1){action(g,'pot');put(g,'rice',3,0);put(g,'snacks',5,0,1);put(g,'pot',0,2);put(g,'jar',2,2);put(g,'lid',4,3);put(g,'charm',4,2);action(g,'nest','eggs');}if(level===2){put(g,'picnic',3,0);put(g,'water',5,0,1);put(g,'goose',0,2,1);put(g,'toy',2,3);put(g,'hat',3,2);put(g,'glasses',4,2);put(g,'map',5,3);}return g;}
+console.log('[1/4] 三關完整解、固定結果及每件物品完好');
+for(let level=0;level<3;level++){const a=solution(level),b=solution(level);assert.equal(attempt(a).ok,true);assert.equal(attempt(b).ok,true);assert.deepEqual(a,b);for(const id of Object.keys(a.items))assert(packed(a,id)&&!a.items[id].broken);reset(a);assert(Object.values(a.items).every(i=>!i.pose));assert.equal(attempt(a).ok,false);}
+console.log('[2/4] 失敗保留、旋轉衝突、襪子收納、破損與復原');
+let g=createGame(0);put(g,'sweater',0,0);const pose=JSON.stringify(g.items);assert.equal(attempt(g).ok,false);assert.equal(JSON.stringify(g.items),pose);assert.equal(act(g,{type:'place',id:'chips',x:1,y:1}).ok,false);assert.equal(JSON.stringify(g.items),pose);put(g,'chips',3,0);attempt(g,'press');assert(g.items.chips.broken&&g.items.sweater.compressed);action(g,'undo');assert(!g.items.chips.broken&&!g.items.sweater.compressed);put(g,'brush',5,0,1);const brush=JSON.stringify(g.items.brush);assert.equal(act(g,{type:'rotate',id:'brush'}).ok,false);assert.equal(JSON.stringify(g.items.brush),brush);action(g,'nest','socks');assert(!packed(g,'socks'));put(g,'shoes',2,2);assert(packed(g,'socks'));
+console.log('[3/4] 電鍋開關、蓋子必帶、雞蛋復原、鵝踹開與重試');
+g=createGame(1);put(g,'eggs',0,0);attempt(g,'press');assert(g.items.eggs.broken);action(g,'undo');assert(!g.items.eggs.broken);g=solution(1);action(g,'pot');assert.equal(attempt(g).ok,false);assert(g.items.lid.inside==='lid');action(g,'pot');assert.equal(attempt(g).ok,false);assert.equal(g.items.lid.pose,null);put(g,'lid',4,3);assert.equal(attempt(g).ok,true);assert.equal(g.items.eggs.inside,'pot');
+g=solution(2);const positions=JSON.stringify(g.items);assert.equal(attempt(g,'press').kick,true);assert.equal(JSON.stringify(g.items),positions);assert.equal(attempt(g).ok,true);action(g,'stow','toy');assert.equal(attempt(g).ok,false);put(g,'toy',2,3);assert.equal(attempt(g).ok,true);assert.equal(cells(g,'goose').length,5);
+console.log('[4/4] 靜態入口與選用 HTTP 發布核對');
+const html=await readFile(new URL('index.html',import.meta.url),'utf8');assert(html.includes('viewport'));assert(html.includes('game.js?v=1'));assert(html.includes('aria-live="polite"'));
+if(process.argv[2]){const base=new URL(process.argv[2]);for(const name of ['index.html','game.css','game.js','levels.js','rules.js','art.js','case.svg']){const response=await fetch(new URL(name,base),{cache:'no-store'});assert.equal(response.status,200,name);const actual=(await response.text()).replaceAll('\r\n','\n'),expected=(await readFile(new URL(name,import.meta.url),'utf8')).replaceAll('\r\n','\n');assert.equal(actual,expected,name+' public content');if(name.endsWith('.js'))assert(response.headers.get('content-type').includes('javascript'));}const site=new URL('../../',base);for(const name of ['games/button-bureau/','games/clockout-gates/'])assert.equal((await fetch(new URL(name,site))).status,200,name);for(const page of ['index.html','en/index.html']){const text=await(await fetch(new URL(page,site))).text();assert(text.includes('id="demo-suitcase-sit"'));assert(text.includes('games/suitcase-sit/'));}assert.equal((await fetch(new URL('demos/motion-lab/',site))).status,404);}
+console.log('PASS：規則、三關完整解、失敗／恢復／重玩'+(process.argv[2]?'，以及實際 HTTP 內容與入口':'')+'。瀏覽器操作另記，不代表實機測試。');
