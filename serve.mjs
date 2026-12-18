@@ -10,12 +10,14 @@ console.log(`[0/3] 輸入目錄（絕對路徑）：${root}`);
 console.log(`[0/3] 輸出：本機預覽 http://127.0.0.1:${port}/MyPortfolio/，不寫入檔案。`);
 const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.png':'image/png', '.gif':'image/gif', '.svg':'image/svg+xml', '.json':'application/json; charset=utf-8', '.mp4':'video/mp4', '.csv':'text/csv; charset=utf-8', '.xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', '.srt':'text/plain; charset=utf-8', '.txt':'text/plain; charset=utf-8', '.md':'text/markdown; charset=utf-8', '.zip':'application/zip' };
 types['.webp']='image/webp';
+types['.jpg']='image/jpeg';
 types['.pdf']='application/pdf';
 const publicFiles = new Set(['brand.css','index.html', 'styles.css', 'script.js', 'assets/portrait.png', 'assets/business-card.png', 'assets/services-poster.png', 'assets/favicon.svg', 'assets/social-linkedin.png', 'assets/social-github.png', 'assets/social-medium.png', 'assets/social-youtube.png']);
 for(const file of ['index.html','game.css','bureau.svg','game.js','rules.js'])publicFiles.add('games/button-bureau/'+file);
 for(const file of ['index.html','game.css','game.js','rules.js','scene.js','elevator.svg'])publicFiles.add('games/clockout-gates/'+file);
 for(const file of ['index.html','game.css','game.js','levels.js','rules.js','art.js','case.svg'])publicFiles.add('games/suitcase-sit/'+file);
-for(const file of ['index.html','game.css','game.js','levels.js','rules.js','movers.svg'])publicFiles.add('games/pixel-movers/'+file);
+for(const file of ['index.html','game.css','game.js','levels.js','rules.js','movers.svg','bank.js','sets.js','image-sources.json'])publicFiles.add('games/pixel-movers/'+file);
+const moverSources=JSON.parse(await readFile(path.join(root,'games/pixel-movers/image-sources.json'),'utf8'));for(const work of moverSources.works){if(!/^assets\/art-\d+\.jpg$/.test(work.thumbnail))throw new Error('Invalid artwork public path');publicFiles.add('games/pixel-movers/'+work.thumbnail);}
 for (const file of await readdir(path.join(root, 'assets/home-images'))) {
   if (/^[a-z0-9-]+-\d+\.webp$/.test(file)) publicFiles.add(`assets/home-images/${file}`);
 }

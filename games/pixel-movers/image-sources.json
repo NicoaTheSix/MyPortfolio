@@ -1,0 +1,407 @@
+{
+  "provider": "Art Institute of Chicago",
+  "imageRights": "Each artwork image-credit explicitly marked CC0 Public Domain Designation; API is_public_domain=true",
+  "metadataLicenseIsNotImagePermission": true,
+  "works": [
+    {
+      "id": 21682,
+      "title": "Still Life",
+      "artist": "Pieter Claesz (Dutch, 1596/97–1660)",
+      "page": "https://www.artic.edu/artworks/21682",
+      "imageUrl": "https://www.artic.edu/iiif/2/574695d5-6bf3-fe58-a1d5-e6cbb5e10c77/full/200,/0/default.jpg",
+      "is_public_domain": true,
+      "imageRights": "CC0 Public Domain Designation",
+      "rightsEvidence": "Individual artwork image-credit element data-gallery-credit",
+      "rightsCheckedAt": "2026-12-18T11:26:23.982Z",
+      "thumbnail": "assets/art-21682.jpg",
+      "sha256": "ecea9cf35d1d24773f56e92ac15789151b6ab0e2c97ba21ab28c223a00b2498c",
+      "conversion": {
+        "method": "center crop; bicubic downsample; deterministic four-color RGB k-means (35 iterations)",
+        "width": 10,
+        "height": 12,
+        "crop": {
+          "height": 123,
+          "y": 0,
+          "width": 102.5,
+          "x": 48.75
+        }
+      },
+      "bytes": 9420
+    },
+    {
+      "id": 44816,
+      "title": "Venus and Cupid",
+      "artist": "Luca Cambiaso (Italian, 1527–1585)",
+      "page": "https://www.artic.edu/artworks/44816",
+      "imageUrl": "https://www.artic.edu/iiif/2/b78bb8b2-48a8-6ccb-7c5d-2b301e06e35a/full/200,/0/default.jpg",
+      "is_public_domain": true,
+      "imageRights": "CC0 Public Domain Designation",
+      "rightsEvidence": "Individual artwork image-credit element data-gallery-credit",
+      "rightsCheckedAt": "2026-12-18T11:26:26.553Z",
+      "thumbnail": "assets/art-44816.jpg",
+      "sha256": "a26aa7b8ddb5e367b154f584207f898d401d79c17fb605b6845a13adf3974027",
+      "conversion": {
+        "method": "center crop; bicubic downsample; deterministic four-color RGB k-means (35 iterations)",
+        "width": 10,
+        "height": 12,
+        "crop": {
+          "height": 228,
+          "y": 0,
+          "width": 190,
+          "x": 5
+        }
+      },
+      "bytes": 14600
+    },
+    {
+      "id": 14598,
+      "title": "The Beach at Sainte-Adresse",
+      "artist": "Claude Monet (French, 1840–1926)",
+      "page": "https://www.artic.edu/artworks/14598",
+      "imageUrl": "https://www.artic.edu/iiif/2/95be2572-b53d-8e7b-abc9-10eb48d4fa5d/full/200,/0/default.jpg",
+      "is_public_domain": true,
+      "imageRights": "CC0 Public Domain Designation",
+      "rightsEvidence": "Individual artwork image-credit element data-gallery-credit",
+      "rightsCheckedAt": "2026-12-18T11:26:27.304Z",
+      "thumbnail": "assets/art-14598.jpg",
+      "sha256": "3777d239546c5b556df649ef82b51260e77e96e0fd17784fef93201d214435f4",
+      "conversion": {
+        "method": "center crop; bicubic downsample; deterministic four-color RGB k-means (35 iterations)",
+        "width": 10,
+        "height": 12,
+        "crop": {
+          "height": 147,
+          "y": 0,
+          "width": 122.5,
+          "x": 38.75
+        }
+      },
+      "bytes": 11808
+    },
+    {
+      "id": 16633,
+      "title": "The Seine at Port-Marly, Piles of Sand",
+      "artist": "Alfred Sisley (British, active in France, 1839–1899)",
+      "page": "https://www.artic.edu/artworks/16633",
+      "imageUrl": "https://www.artic.edu/iiif/2/c4425cb6-d8b5-6390-603d-7f802406d05d/full/200,/0/default.jpg",
+      "is_public_domain": true,
+      "imageRights": "CC0 Public Domain Designation",
+      "rightsEvidence": "Individual artwork image-credit element data-gallery-credit",
+      "rightsCheckedAt": "2026-12-18T11:26:29.852Z",
+      "thumbnail": "assets/art-16633.jpg",
+      "sha256": "1263904aaa307ca4c53e07bdb1312b7c74791aa59d7d4904e09baea3fc529c30",
+      "conversion": {
+        "method": "center crop; bicubic downsample; deterministic four-color RGB k-means (35 iterations)",
+        "width": 10,
+        "height": 12,
+        "crop": {
+          "height": 143,
+          "y": 0,
+          "width": 119.166664,
+          "x": 40.416668
+        }
+      },
+      "bytes": 13451
+    },
+    {
+      "id": 8097,
+      "title": "Landscape with Rock and Fortress",
+      "artist": "Attributed to Domenico Gargiulo (Micco Spadaro; Italian, 1609–1675)",
+      "page": "https://www.artic.edu/artworks/8097",
+      "imageUrl": "https://www.artic.edu/iiif/2/1b605198-afe5-1052-3c7b-0c08734238e1/full/200,/0/default.jpg",
+      "is_public_domain": true,
+      "imageRights": "CC0 Public Domain Designation",
+      "rightsEvidence": "Individual artwork image-credit element data-gallery-credit",
+      "rightsCheckedAt": "2026-12-18T11:26:32.170Z",
+      "thumbnail": "assets/art-8097.jpg",
+      "sha256": "161b40b565b0f49b77ecec87b49b87c6ef7ef83184b058e399fff8615aa353ee",
+      "conversion": {
+        "method": "center crop; bicubic downsample; deterministic four-color RGB k-means (35 iterations)",
+        "width": 10,
+        "height": 12,
+        "crop": {
+          "height": 126,
+          "y": 0,
+          "width": 105,
+          "x": 47.5
+        }
+      },
+      "bytes": 8819
+    },
+    {
+      "id": 151047,
+      "title": "A Beauty Behind a Screen",
+      "artist": "Miyagawa Chôshun\nJapanese, 1683-1753",
+      "page": "https://www.artic.edu/artworks/151047",
+      "imageUrl": "https://www.artic.edu/iiif/2/a7c4bde9-8f14-9b1b-cf66-980554105159/full/200,/0/default.jpg",
+      "is_public_domain": true,
+      "imageRights": "CC0 Public Domain Designation",
+      "rightsEvidence": "Individual artwork image-credit element data-gallery-credit",
+      "rightsCheckedAt": "2026-12-18T11:26:36.217Z",
+      "thumbnail": "assets/art-151047.jpg",
+      "sha256": "7d0532d4a812433e9141c4fec7a9d6828e120530cddc5de4eeab77e939183336",
+      "conversion": {
+        "method": "center crop; bicubic downsample; deterministic four-color RGB k-means (35 iterations)",
+        "width": 10,
+        "height": 12,
+        "crop": {
+          "height": 147,
+          "y": 0,
+          "width": 122.5,
+          "x": 38.75
+        }
+      },
+      "bytes": 16936
+    },
+    {
+      "id": 105466,
+      "title": "The Battle between the Gods and the Giants",
+      "artist": "Joachim Antonisz. Wtewael (Dutch, c. 1566–1638)",
+      "page": "https://www.artic.edu/artworks/105466",
+      "imageUrl": "https://www.artic.edu/iiif/2/8111acce-c8ce-2ef3-5f32-61cd63905c7d/full/200,/0/default.jpg",
+      "is_public_domain": true,
+      "imageRights": "CC0 Public Domain Designation",
+      "rightsEvidence": "Individual artwork image-credit element data-gallery-credit",
+      "rightsCheckedAt": "2026-12-18T11:26:45.949Z",
+      "thumbnail": "assets/art-105466.jpg",
+      "sha256": "93380b9b375853fee08c675570ca8cb9cb60bb2d455a924beb3c65ca064ba69e",
+      "conversion": {
+        "method": "center crop; bicubic downsample; deterministic four-color RGB k-means (35 iterations)",
+        "width": 10,
+        "height": 12,
+        "crop": {
+          "height": 155,
+          "y": 0,
+          "width": 129.16667,
+          "x": 35.416668
+        }
+      },
+      "bytes": 14506
+    },
+    {
+      "id": 16497,
+      "title": "The Flight into Egypt",
+      "artist": "Abraham van Diepenbeeck (Flemish, 1596-1675)",
+      "page": "https://www.artic.edu/artworks/16497",
+      "imageUrl": "https://www.artic.edu/iiif/2/40bc6b72-8acf-8e9f-cf6d-c33050250768/full/200,/0/default.jpg",
+      "is_public_domain": true,
+      "imageRights": "CC0 Public Domain Designation",
+      "rightsEvidence": "Individual artwork image-credit element data-gallery-credit",
+      "rightsCheckedAt": "2026-12-18T11:26:51.046Z",
+      "thumbnail": "assets/art-16497.jpg",
+      "sha256": "e3ff02952e9562034f7553b99f7a8ffb31f9a8909040cf1d814cc0d8aed8fa23",
+      "conversion": {
+        "method": "center crop; bicubic downsample; deterministic four-color RGB k-means (35 iterations)",
+        "width": 10,
+        "height": 12,
+        "crop": {
+          "height": 240,
+          "y": 16,
+          "width": 200,
+          "x": 0
+        }
+      },
+      "bytes": 20233
+    },
+    {
+      "id": 12813,
+      "title": "Mount Hôrai",
+      "artist": "Kano Isen'in \nJapanese, 1775-1828",
+      "page": "https://www.artic.edu/artworks/12813",
+      "imageUrl": "https://www.artic.edu/iiif/2/c2bfbf3c-13a1-034e-ce7f-d4e864c63c24/full/200,/0/default.jpg",
+      "is_public_domain": true,
+      "imageRights": "CC0 Public Domain Designation",
+      "rightsEvidence": "Individual artwork image-credit element data-gallery-credit",
+      "rightsCheckedAt": "2026-12-18T11:26:55.414Z",
+      "thumbnail": "assets/art-12813.jpg",
+      "sha256": "a00ea2439361c3063df677e1cd03013f3df3cd08bc5f760beec3a9afa87dd19a",
+      "conversion": {
+        "method": "center crop; bicubic downsample; deterministic four-color RGB k-means (35 iterations)",
+        "width": 10,
+        "height": 12,
+        "crop": {
+          "height": 55,
+          "y": 0,
+          "width": 45.833332,
+          "x": 77.083336
+        }
+      },
+      "bytes": 8124
+    },
+    {
+      "id": 81501,
+      "title": "Dante's Bark",
+      "artist": "After Eugène Delacroix (French, 1798–1863)",
+      "page": "https://www.artic.edu/artworks/81501",
+      "imageUrl": "https://www.artic.edu/iiif/2/b4b14539-0be0-e7f8-19ad-8848f79c33df/full/200,/0/default.jpg",
+      "is_public_domain": true,
+      "imageRights": "CC0 Public Domain Designation",
+      "rightsEvidence": "Individual artwork image-credit element data-gallery-credit",
+      "rightsCheckedAt": "2026-12-18T11:27:00.622Z",
+      "thumbnail": "assets/art-81501.jpg",
+      "sha256": "f7331e6652f2ef1061c47c191095b07303cd42afc08c2f196f1ca01552b518b6",
+      "conversion": {
+        "method": "center crop; bicubic downsample; deterministic four-color RGB k-means (35 iterations)",
+        "width": 10,
+        "height": 12,
+        "crop": {
+          "height": 169,
+          "y": 0,
+          "width": 140.83333,
+          "x": 29.583334
+        }
+      },
+      "bytes": 10631
+    },
+    {
+      "id": 117546,
+      "title": "Tempest",
+      "artist": "Utagawa Kunitoshi\nJapanese, late 19th cen.",
+      "page": "https://www.artic.edu/artworks/117546",
+      "imageUrl": "https://www.artic.edu/iiif/2/9d56f78d-1ada-32e9-1fe3-e9f95e84d2c2/full/200,/0/default.jpg",
+      "is_public_domain": true,
+      "imageRights": "CC0 Public Domain Designation",
+      "rightsEvidence": "Individual artwork image-credit element data-gallery-credit",
+      "rightsCheckedAt": "2026-12-18T11:27:13.645Z",
+      "thumbnail": "assets/art-117546.jpg",
+      "sha256": "87c39503f131279be68a87d262db54f8bae29793bace99c2e090c7038fe778c8",
+      "conversion": {
+        "method": "center crop; bicubic downsample; deterministic four-color RGB k-means (35 iterations)",
+        "width": 10,
+        "height": 12,
+        "crop": {
+          "height": 73,
+          "y": 0,
+          "width": 60.833332,
+          "x": 69.583336
+        }
+      },
+      "bytes": 7926
+    },
+    {
+      "id": 99362,
+      "title": "Krishna Watches a Juggler, from a copy of the Seven Hundred Verses (Sat Sai) of Bihari",
+      "artist": "India\nRajasthan, Mewar",
+      "page": "https://www.artic.edu/artworks/99362",
+      "imageUrl": "https://www.artic.edu/iiif/2/be8615b5-15e7-91f5-0157-d4a7f72080fe/full/200,/0/default.jpg",
+      "is_public_domain": true,
+      "imageRights": "CC0 Public Domain Designation",
+      "rightsEvidence": "Individual artwork image-credit element data-gallery-credit",
+      "rightsCheckedAt": "2026-12-18T11:27:17.167Z",
+      "thumbnail": "assets/art-99362.jpg",
+      "sha256": "33501b8e34e71ae2346128f9a1ae4cfb9fab353fcc03a7ac65b024aab3c7501c",
+      "conversion": {
+        "method": "center crop; bicubic downsample; deterministic four-color RGB k-means (35 iterations)",
+        "width": 10,
+        "height": 12,
+        "crop": {
+          "height": 240,
+          "y": 18.5,
+          "width": 200,
+          "x": 0
+        }
+      },
+      "bytes": 38771
+    },
+    {
+      "id": 64732,
+      "title": "Threatening",
+      "artist": "George Inness (American, 1825–1894)",
+      "page": "https://www.artic.edu/artworks/64732",
+      "imageUrl": "https://www.artic.edu/iiif/2/a11fa240-7a31-33fc-b209-30e8a455d0d0/full/200,/0/default.jpg",
+      "is_public_domain": true,
+      "imageRights": "CC0 Public Domain Designation",
+      "rightsEvidence": "Individual artwork image-credit element data-gallery-credit",
+      "rightsCheckedAt": "2026-12-18T11:27:21.115Z",
+      "thumbnail": "assets/art-64732.jpg",
+      "sha256": "4bd9599e19540bc4fad164be540f43f4bf421ea975f1053e1d87fa3639d918d0",
+      "conversion": {
+        "method": "center crop; bicubic downsample; deterministic four-color RGB k-means (35 iterations)",
+        "width": 10,
+        "height": 12,
+        "crop": {
+          "height": 132,
+          "y": 0,
+          "width": 110,
+          "x": 45
+        }
+      },
+      "bytes": 6381
+    },
+    {
+      "id": 78506,
+      "title": "John Nicholson",
+      "artist": "Charles Willson Peale (American, 1741–1827)",
+      "page": "https://www.artic.edu/artworks/78506",
+      "imageUrl": "https://www.artic.edu/iiif/2/458eeba4-a37b-2fc1-e458-3a95f57f4f1c/full/200,/0/default.jpg",
+      "is_public_domain": true,
+      "imageRights": "CC0 Public Domain Designation",
+      "rightsEvidence": "Individual artwork image-credit element data-gallery-credit",
+      "rightsCheckedAt": "2026-12-18T11:27:25.052Z",
+      "thumbnail": "assets/art-78506.jpg",
+      "sha256": "182fbb90675293bd139c0840a267505994e5f99f82b631f8f78da43baee3aac2",
+      "conversion": {
+        "method": "center crop; bicubic downsample; deterministic four-color RGB k-means (35 iterations)",
+        "width": 10,
+        "height": 12,
+        "crop": {
+          "height": 240,
+          "y": 16,
+          "width": 200,
+          "x": 0
+        }
+      },
+      "bytes": 19940
+    },
+    {
+      "id": 97908,
+      "title": "Slave Market",
+      "artist": "Frederic Remington (American, 1861–1909)",
+      "page": "https://www.artic.edu/artworks/97908",
+      "imageUrl": "https://www.artic.edu/iiif/2/211e903f-a1a3-76d5-90b0-13a1717ee210/full/200,/0/default.jpg",
+      "is_public_domain": true,
+      "imageRights": "CC0 Public Domain Designation",
+      "rightsEvidence": "Individual artwork image-credit element data-gallery-credit",
+      "rightsCheckedAt": "2026-12-18T11:27:28.923Z",
+      "thumbnail": "assets/art-97908.jpg",
+      "sha256": "e79fe9da72cbba37f73418e3b1bbdb77186599de6826459eebf618823d4d7453",
+      "conversion": {
+        "method": "center crop; bicubic downsample; deterministic four-color RGB k-means (35 iterations)",
+        "width": 10,
+        "height": 12,
+        "crop": {
+          "height": 129,
+          "y": 0,
+          "width": 107.5,
+          "x": 46.25
+        }
+      },
+      "bytes": 15582
+    },
+    {
+      "id": 97891,
+      "title": "I Will Tell the White Man",
+      "artist": "Frederic Remington (American, 1861–1909)",
+      "page": "https://www.artic.edu/artworks/97891",
+      "imageUrl": "https://www.artic.edu/iiif/2/dcfa012e-b6ef-2bf7-a862-ee6e0ee9537d/full/200,/0/default.jpg",
+      "is_public_domain": true,
+      "imageRights": "CC0 Public Domain Designation",
+      "rightsEvidence": "Individual artwork image-credit element data-gallery-credit",
+      "rightsCheckedAt": "2026-12-18T11:27:33.313Z",
+      "thumbnail": "assets/art-97891.jpg",
+      "sha256": "47ffe64c4ed242e06d46d2019fabd329468e86260296d6b522aa769dc66cbad5",
+      "conversion": {
+        "method": "center crop; bicubic downsample; deterministic four-color RGB k-means (35 iterations)",
+        "width": 10,
+        "height": 12,
+        "crop": {
+          "height": 134,
+          "y": 0,
+          "width": 111.666664,
+          "x": 44.166668
+        }
+      },
+      "bytes": 14565
+    }
+  ]
+}

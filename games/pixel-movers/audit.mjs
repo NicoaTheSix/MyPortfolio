@@ -1,26 +1,23 @@
-import {LEVELS} from './levels.js?v=hard10';
-import {createGame,dispatch,step,state} from './rules.js?v=hard10';
-import {writeFile} from 'node:fs/promises';
-import {fileURLToPath} from 'node:url';
-import path from 'node:path';
-const copy=x=>JSON.parse(JSON.stringify(x));
-export function settle(g){let moved=0;while(step(g)){if(++moved>1000)throw Error('Non-finite work');}return moved;}
-export function replay(level,route){const g=createGame(level);for(const column of route){const result=dispatch(g,column);if(!result.ok)throw Error(result.message);settle(g);}return g;}
-// Enumerate dispatches after work settles, using the actual game engine.
-export function analyzeLevel(level){const memo=new Map();let states=0,criticalStates=0;
- function visit(g){settle(g);const key=JSON.stringify([g.pixels,g.queues.map(q=>q.map(t=>t.id)),g.slots,g.cursor]);if(memo.has(key))return memo.get(key);if(++states>25000)throw Error('Search limit exceeded');const phase=state(g);
-  if(phase==='won')return {wins:1,deads:0,success:[],failure:null,changes:[0,0,0]};
-  if(phase==='blocked')return {wins:0,deads:1,success:null,failure:[],changes:[999,999,999]};
-  const children=[];for(let column=0;column<3;column++){if(!g.queues[column].length)continue;const next=copy(g);if(!dispatch(next,column).ok)continue;children.push({column,...visit(next)});}
-  if(!children.length)throw Error('Unexpected nonterminal state');const wins=children.reduce((n,c)=>n+c.wins,0),deads=children.reduce((n,c)=>n+c.deads,0),win=children.find(c=>c.success),dead=children.find(c=>c.failure);
-  if(children.some(c=>c.wins)&&children.some(c=>!c.wins))criticalStates++;
-  const changes=[0,1,2].map(previous=>Math.min(999,...children.filter(c=>c.wins).map(c=>(c.column===previous?0:1)+c.changes[c.column])));
-  const result={wins,deads,success:win?[win.column,...win.success]:null,failure:dead?[dead.column,...dead.failure]:null,changes};memo.set(key,result);return result;
+import {LEVELS} from './levels.js?v=extreme';
+import {createGame,dispatch,step,state} from './rules.js?v=extreme';
+const copy=g=>({...g,pixels:[...g.pixels],queues:g.queues.map(q=>q.map(t=>({...t}))),slots:g.slots.map(s=>s?{...s}:null),before:null});
+export function settle(g){let n=0;while(step(g)){if(++n>1000)throw Error('work limit');}return n;}
+export function evaluate(def,limit=15000,startGame=null){LEVELS[0]=def;const memo=new Map(),preMemo=new Map();let states=0,fatalEdges=0,criticalStates=0;
+ function keyOf(g){return g.pixels.map(c=>c||'.').join('')+'|'+g.queues.map(q=>q.length).join(',')+'|'+g.slots.map(s=>s?s.color+s.left+(s.entry||'all'):'-').join(',')+'|'+g.cursor;}
+ function visit(g){const preKey=keyOf(g);if(preMemo.has(preKey))return preMemo.get(preKey);settle(g);const key=keyOf(g);if(memo.has(key))return memo.get(key);if(++states>limit)throw Error('state limit');const phase=state(g);
+  if(phase==='won'){const r={wins:true,success:[],failure:null,minDecisions:0,changes:[0,0,0],death:999,trap:null};memo.set(key,r);preMemo.set(preKey,r);return r;}
+  if(phase==='blocked'){const r={wins:false,success:null,failure:[],minDecisions:999,changes:[999,999,999],death:0,trap:null};memo.set(key,r);preMemo.set(preKey,r);return r;}
+  const children=[];for(let c=0;c<3;c++){if(!g.queues[c].length)continue;const next=copy(g);if(!dispatch(next,c).ok)continue;const moved=settle(next);children.push({c,moved,...visit(next)});}
+  if(!children.length)throw Error('nonterminal stall');const good=children.filter(c=>c.wins),bad=children.filter(c=>!c.wins),risky=good.length>0&&bad.length>0;
+  if(risky){criticalStates++;fatalEdges+=bad.length;}
+  const win=good[0],dead=children.find(c=>c.failure),minDecisions=good.length?Math.min(...good.map(c=>c.minDecisions))+(risky?1:0):999;
+  const changes=[0,1,2].map(prev=>Math.min(999,...good.map(c=>(prev===c.c?0:1)+c.changes[c.c]))),death=Math.min(999,...children.map(c=>1+c.death));
+  const traps=[];if(risky)for(const c of bad)if(c.death>=3&&c.moved>0)traps.push({route:[c.c,...c.failure],choiceAt:0,delay:c.death,movedOnChoice:c.moved});
+  for(const c of good)if(c.trap)traps.push({...c.trap,route:[c.c,...c.trap.route],choiceAt:c.trap.choiceAt+1});
+  traps.sort((a,b)=>b.delay-a.delay||a.choiceAt-b.choiceAt);const result={wins:!!win,success:win?[win.c,...win.success]:null,failure:dead?[dead.c,...dead.failure]:null,minDecisions,changes,death,trap:traps[0]||null};memo.set(key,result);preMemo.set(preKey,result);return result;
  }
- const result=visit(createGame(level));return {level:level+1,name:LEVELS[level].name,dispatches:LEVELS[level].queues.flat().length,states,criticalStates,minimumColumnChanges:Math.min(...result.changes),winningSequences:result.wins,deadSequences:result.deads,success:result.success,failure:result.failure};
+ const r=visit(startGame||createGame(0));let greedy=createGame(0),greedyRoute=[];for(let k=0;k<60&&state(greedy)!=='won'&&state(greedy)!=='blocked';k++){const choices=[];for(let c=0;c<3;c++){const g=copy(greedy);if(dispatch(g,c).ok){const moved=settle(g);choices.push({c,g,moved,free:g.slots.filter(s=>!s).length});}}choices.sort((a,b)=>b.moved-a.moved||b.free-a.free||a.c-b.c);if(!choices.length)break;greedy=choices[0].g;greedyRoute.push(choices[0].c);}
+ return {name:def.name,dispatches:def.queues.flat().length,states,criticalStates,fatalEdges,minimumConsequentialDecisions:r.minDecisions,minimumColumnChanges:Math.min(...r.changes),success:r.success,failure:r.failure,delayedTrap:r.trap,greedyResult:state(greedy),greedyRoute};
 }
-export function analyzeAll(){return LEVELS.map((_,i)=>{const r=analyzeLevel(i);console.log(`[${i+1}/${LEVELS.length}] ${r.name}: ${r.dispatches} dispatches; ${r.criticalStates} consequential states; ${r.minimumColumnChanges} minimum column changes`);return r;});}
-if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
- console.log('[0/3] 輸入（絕對路徑）：'+path.dirname(fileURLToPath(import.meta.url))+'；levels.js、rules.js');const output=process.argv[2]?path.resolve(process.argv[2]):null;console.log('[0/3] 輸出：'+(output||'終端，不寫檔'));
- const levels=analyzeAll();if(output)await writeFile(output,JSON.stringify({schema_version:1,scope:'All dispatch choices after work settles; not every animation-time interleaving. Counts are tool metrics, not human success rates.',levels},null,2));console.log('[3/3] 十關有限搜尋完成。');
-}
+
+// CLI output is evidence only; no solution routes are loaded by the game.
