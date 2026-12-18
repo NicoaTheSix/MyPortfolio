@@ -1,43 +1,21 @@
-<!doctype html>
-<html lang="zh-Hant"><head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#162f5b">
-  <meta name="description" content="20秒、三道左右門。把待辦和會議帶到電梯前，看看你能不能下班。原創直式手機遊戲，點選或滑動、可重玩。">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
-  <title>下班乘法門｜20秒辦公室逃脫</title><link rel="icon" href="elevator.svg" type="image/svg+xml"><link rel="stylesheet" href="game.css?v=1">
-</head><body>
-<main class="game" data-game data-state="ready" data-gate-index="0">
-  <header><a href="../../#website-demos" aria-label="返回Nicoa作品集">← 作品集</a><span>17:59 / EXIT PROTOCOL</span><button type="button" data-sound aria-pressed="false">音效：關</button></header>
-  <div class="title-row"><h1>下班<span>乘法門</span><i>×</i></h1><p>公司說，有門。<br>但沒說是哪一扇。</p></div>
-  <section class="hud" aria-label="行李與剩餘時間">
-    <div><span>待辦 / 上限4件</span><strong><output data-tasks>4</output><small>件</small></strong></div>
-    <div><span>會議 / 上限20分</span><strong><output data-meeting>10</output><small>分</small></strong></div>
-    <div class="timer"><span>到電梯還有</span><strong><output data-time>20.0</output><small>秒</small></strong></div>
-  </section>
-  <section class="world" data-world aria-label="可左右滑動選門的辦公走廊">
-    <canvas data-scene role="img" aria-label="原創辦公走廊與上班族跑步示意；操作請用左右滑動或下方兩個選門按鈕"></canvas>
-    <img class="scene-fallback" src="elevator.svg" width="180" height="180" alt="原創下班電梯圖示" data-fallback hidden>
-    <span class="scene-label" data-scene-label>還有20秒，請準備下班。</span><span class="exit-sign">EXIT ↗</span>
-    <div class="cover welcome" data-welcome>
-      <span class="small-label">20秒 / 3道門 / 只有一個你</span><h2>下班也要會算？</h2>
-      <p>左右滑走廊，或點下方選門。<br>過門前都能改選，<b>數值會先預覽</b>。</p>
-      <div class="rule-card">電梯行李上限<br><strong>待辦 ≤4件 ＋ 會議 ≤20分</strong></div>
-      <p class="fine">不選門會被主管攔住：追加2件、10分。<br>一局約20秒，免登入、不追蹤。</p>
-      <button type="button" class="primary" data-start>開始衝電梯 →</button>
-    </div>
-    <div class="cover pause-cover" data-paused hidden><span class="small-label">TIMEOUT / 合法喘口氣</span><h2>先把主管<br>暫停一下。</h2><p>計時與選門都已暫停。</p><button type="button" class="primary" data-resume>繼續跑 →</button></div>
-  </section>
-  <section class="gate-controls" aria-label="左右門選擇" data-gate-controls>
-    <div class="gate-heading"><span data-stage>第 1 / 3 道門</span><h2 data-gate-title>主管突然很關心你</h2></div>
-    <div class="door-row">
-      <button type="button" class="door left" data-lane="left" aria-pressed="false" disabled><span class="direction">← 左門</span><strong data-left-title>待辦 ×2</strong><small data-left-preview>過門後 8件 / 10分</small></button>
-      <button type="button" class="door right" data-lane="right" aria-pressed="false" disabled><span class="direction">右門 →</span><strong data-right-title>會議 +30分</strong><small data-right-preview>過門後 4件 / 40分</small></button>
-    </div>
-    <p class="door-detail" data-door-detail>滑動走廊，或直接點選左右門。</p>
-  </section>
-  <section class="result" data-result hidden aria-labelledby="result-title"><span class="small-label" data-result-code>電梯負載鑑定</span><h2 id="result-title" data-result-title>你抵達電梯了。</h2><p data-verdict></p><ol class="result-route" data-result-route></ol><button type="button" class="primary" data-replay>再跑一次 ↻</button></section>
-  <div class="feedback" role="status" aria-live="polite" data-feedback>目標：讓待辦與會議都在電梯上限內。</div>
-  <progress max="20000" value="0" class="run-progress" aria-label="前往電梯的進度" data-progress></progress>
-  <div class="utility"><button type="button" data-pause disabled>暫停</button><span data-route-summary>路線：○ ○ ○</span><button type="button" data-reduce aria-pressed="false">減少動態</button></div>
-  <footer><span>原創荒謬遊戲 / Nicoa’Lab</span><span>無登入 · 無追蹤 · 不儲存成績</span></footer>
-  <noscript><p class="no-js">此遊戲需要JavaScript。啟用後重新整理即可開始，不需要登入。</p></noscript>
-</main><script type="module" src="game.js?v=1"></script></body></html>
+<!doctype html><html lang="zh-Hant"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#162f5b">
+<meta name="description" content="下班乘法門：選門、閃主管、接公文，最後識破假關門電梯。約50秒的原創手機辦公室逃脫，滑動或點按都能玩。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>下班乘法門｜主管追不上你的那一局</title><link rel="icon" href="elevator.svg"><link rel="stylesheet" href="game.css?v=fun1">
+</head><body><main class="game" data-game data-state="ready">
+<header><a href="../../#website-demos" aria-label="返回Nicoa作品集">← 作品集</a><span>17:59 / 逃班協議 2.0</span><button type="button" data-sound aria-pressed="false">音效：關</button></header>
+<div class="title-row"><h1>下班<span>乘法門</span><i>×</i></h1><p>事情可以多一點。<br>你不可以晚一點。</p></div>
+<ol class="phasebar" aria-label="三段旅程"><li data-phase="0">01 選門</li><li data-phase="1">02 辦公室救火</li><li data-phase="2">03 假門翻盤</li></ol>
+<section class="hud" aria-label="負擔與剩餘時間"><div><span>待辦 / 上限4</span><strong><output data-tasks>4</output><small>件</small></strong></div><div><span>會議 / 上限20</span><strong><output data-meeting>10</output><small>分</small></strong></div><div><span data-time-label>最晚下班還有</span><strong><output data-time>52.0</output><small>秒</small></strong></div></section>
+<div class="resources"><span>下班證明 <b data-badges>0</b>/3</span><span>翻盤條 <b data-rescue>○○○</b></span><span data-card-label>卡：無</span></div>
+<section class="world" data-world aria-label="可左右滑動操作的辦公室"><canvas data-scene role="img" aria-label="原創跑者、主管與辦公事件動畫，操作也可使用下方左右按鈕"></canvas><img src="elevator.svg" width="180" height="180" alt="原創電梯圖示" data-fallback hidden><span class="world-label" data-world-label>主管還有三秒抵達戰場</span><span class="exit-sign">EXIT ↗</span>
+<div class="cover welcome" data-welcome><span class="eyebrow">約50秒 / 三段逃班 / 不只算數</span><h2>下班的路上，<br>每個人都需要你。</h2><div class="tutorial"><p><b>① 選門</b>　前面的取捨，改變後面追兵。</p><p><b>② 救火</b>　照箭頭閃主管、接紙、拍卡機。</p><p><b>③ 闖電梯</b>　紅燈按左等，綠燈按右衝。</p></div><p class="fine">左右滑，或點下方大按鈕。<br>最後可用卡、翻盤條或甩件救場，再按右進門。</p><button type="button" class="primary" data-start>開始逃班 →</button><small>免登入、不追蹤。音效預設關閉。</small></div>
+<div class="cover" data-paused hidden><span class="eyebrow">主管也被暫停了</span><h2>喘口氣。<br>他暫時追不上你。</h2><p>選擇、燈號和計時都保留。</p><button type="button" class="primary" data-resume>繼續逃 →</button></div>
+</section>
+<section class="actions" data-actions aria-label="左右操作"><div class="step-heading"><span data-phase-label>01 選門</span><h2 data-step-title>準備好了嗎？</h2><output data-step-time>4.0秒</output></div><p class="prompt" data-prompt>請按開始</p><progress data-step-progress max="4000" value="0" aria-label="這一幕的進度"></progress><div class="door-row"><button type="button" class="door left" data-lane="left" aria-pressed="false" disabled><span>← 左</span><strong data-left-title>左邊</strong><small data-left-note></small></button><button type="button" class="door right" data-lane="right" aria-pressed="false" disabled><span>右 →</span><strong data-right-title>右邊</strong><small data-right-note></small></button></div></section>
+<section class="result" data-result hidden aria-labelledby="ending-title"><span class="eyebrow" data-result-code>下班鑑定書</span><h2 id="ending-title" data-ending></h2><p data-verdict></p><div class="result-stats"><span>連擊<b data-best>0</b></span><span>證明<b data-proof>0/3</b></span><span>燈號<b data-rhythm>0/6</b></span></div><p class="route" data-route></p><p class="next-tip" data-tip></p><button type="button" class="primary" data-replay>再逃一局 ↻</button></section>
+<div class="feedback" role="status" aria-live="polite" data-feedback>這一次，請別幫主管按住電梯。</div>
+<div class="utility"><button type="button" data-pause disabled>暫停</button><button type="button" class="power" data-power disabled>通行卡 +2格</button><button type="button" data-reduce aria-pressed="false">減少動態</button></div>
+<footer><span>原創辦公室鬧劇 / Nicoa’Lab</span><span>無登入・無追蹤・不儲存成績</span></footer><noscript><p>遊戲需要JavaScript。啟用後重新整理即可開始，不需登入。</p></noscript>
+</main><script type="module" src="game.js?v=fun1"></script></body></html>
