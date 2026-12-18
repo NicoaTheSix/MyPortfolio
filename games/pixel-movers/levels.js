@@ -1,0 +1,7 @@
+export const COLORS={A:{name:'金',symbol:'╱',color:'#e7ad42',dark:'#48330b'},B:{name:'粉',symbol:'●',color:'#e38694',dark:'#4d202a'},C:{name:'藍',symbol:'✚',color:'#7badd5',dark:'#173b57'},D:{name:'綠',symbol:'◆',color:'#88b99b',dark:'#193f2b'}};
+const specs=[
+ {name:'芒果冰，開搬！',note:'先看外緣。每隊搬完自己的數量，才會讓出暫存位。',rows:['..AAAA..','.AAAAAA.','AAAAAAAA','ABABABBA','.CCCCCC.','.CCCCCC.','..CCCC..','...CC...'],queues:[['A'],['B'],['C']]},
+ {name:'燈籠裡有東西',note:'粉、藍、綠都被金色外殼包住。別讓三個位子都在等。',rows:['..AAAA..','.AAAAAA.','AABBBBAA','AABCCBAA','AABDDBAA','AABBBBAA','.AAAAAA.','..AAAA..'],queues:[['B','A'],['C'],['D']]},
+ {name:'鳳梨搬家公司',note:'兩隊粉色共用一層；金色也分兩車。留空位搬外殼。',rows:['..D..D..','.DDDDDD.','..DDDD..','..AAAA..','.ABBBBA.','AABCCBAA','AABCCBAA','AABCCBAA','.ABBBBA.','..AAAA..'],queues:[['C','A','D'],['B','B'],['A']]}
+];
+export const LEVELS=specs.map((s,level)=>{const counts={};s.rows.join('').split('').forEach(c=>{if(c!=='.')counts[c]=(counts[c]||0)+1;});const occurrences={};s.queues.flat().forEach(c=>occurrences[c]=(occurrences[c]||0)+1);const used={};const queues=s.queues.map((q,column)=>q.map((color,index)=>{const total=counts[color],n=occurrences[color],part=used[color]||0;used[color]=part+1;return {id:`${level}-${column}-${index}`,color,total:Math.floor(total/n)+(part<total%n?1:0)};}));return {...s,width:8,height:s.rows.length,pixels:s.rows.join('').split('').map(c=>c==='.'?null:c),queues};});

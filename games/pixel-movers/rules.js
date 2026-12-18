@@ -1,0 +1,14 @@
+import {LEVELS,COLORS} from './levels.js?v=1';
+const clone=x=>JSON.parse(JSON.stringify(x));
+function snapshot(g){return clone({level:g.level,pixels:g.pixels,queues:g.queues,slots:g.slots,cursor:g.cursor,removed:g.removed,moves:g.moves});}
+export function createGame(level=0){const d=LEVELS[level];return {level,pixels:[...d.pixels],queues:clone(d.queues),slots:[null,null,null],cursor:0,removed:0,moves:0,undoLeft:1,before:null};}
+// Flood only empty cells connected to the outside; enclosed holes do not expose pixels.
+export function exposed(g){const {width:w,height:h}=LEVELS[g.level],seen=new Set(),todo=[[-1,-1]],out=new Set();while(todo.length){const[x,y]=todo.pop(),key=x+','+y;if(x< -1||x>w||y< -1||y>h||seen.has(key))continue;seen.add(key);if(x>=0&&x<w&&y>=0&&y<h&&g.pixels[y*w+x]){out.add(y*w+x);continue;}todo.push([x-1,y],[x+1,y],[x,y-1],[x,y+1]);}return out;}
+export function availableColors(g){const open=exposed(g);return [...new Set([...open].map(i=>g.pixels[i]))].sort();}
+export function jobs(g){const open=exposed(g);return g.slots.map(s=>s?[...open].filter(i=>g.pixels[i]===s.color).sort((a,b)=>a-b):[]);}
+export function state(g){if(!g.pixels.some(Boolean))return 'won';if(jobs(g).some(j=>j.length))return 'moving';if(g.slots.every(Boolean))return 'blocked';return g.slots.some(Boolean)?'waiting':'ready';}
+export function dispatch(g,column){if(!Number.isInteger(column)||column<0||column>2)return {ok:false,message:'請選一列前緣隊伍。'};const slot=g.slots.indexOf(null),team=g.queues[column][0];if(!team)return {ok:false,message:'這一列已出發完。'};if(slot<0)return {ok:false,message:'三個暫存位滿了。要先搬完，或用一次復原。'};if(state(g)==='won')return {ok:false,message:'已搬完，換下一張圖吧。'};g.before=snapshot(g);g.queues[column].shift();g.slots[slot]={...team,left:team.total};g.moves++;return {ok:true,slot,color:team.color,message:`${COLORS[team.color].name}${COLORS[team.color].symbol}隊出發，還要搬 ${team.total} 格。後面的隊伍已補上。`};}
+export function step(g){const work=jobs(g);for(let n=0;n<3;n++){const slot=(g.cursor+n)%3;if(!work[slot].length)continue;const pixel=work[slot][0],team=g.slots[slot],color=team.color;g.pixels[pixel]=null;team.left--;g.removed++;g.cursor=(slot+1)%3;const left=team.left;if(left===0)g.slots[slot]=null;return {slot,pixel,color,left,finished:left===0};}return null;}
+export function undo(g){if(!g.undoLeft||!g.before)return {ok:false,message:'每次重試有一次復原，可撤回最近一次派遣與其後搬運。'};const before=clone(g.before);Object.assign(g,before,{before:null,undoLeft:0});return {ok:true,message:'已撤回最後一隊及其後搬運。空位救回來了；這次先派能碰到外緣的隊伍。'};}
+export function waitingReason(g,slot){const s=g.slots[slot];if(!s)return '空位';const color=COLORS[s.color];if(jobs(g)[slot].length)return `${color.name}${color.symbol}隊搬運中，餘 ${s.left}`;return `${color.name}${color.symbol}隊等外緣的同色格，餘 ${s.left}；目前外緣：${availableColors(g).map(c=>COLORS[c].name+COLORS[c].symbol).join('、')}`;}
+export function reset(g){Object.assign(g,createGame(g.level));return g;}
