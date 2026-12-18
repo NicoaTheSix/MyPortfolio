@@ -17,3 +17,5 @@
 根目錄執行 `node games/button-bureau/check.mjs`，先列絕對輸入與輸出，再分階段驗證計分、移動、截止、暫停、重玩、靜態入口及無追蹤。加 `--url https://nicoathesix.github.io/MyPortfolio/games/button-bureau/` 後，核對5個公開遊戲檔案HTTP內容、MIME及舊Motion Lab入口仍404。只輸出終端。
 
 `serve.mjs` 明確加入5個公開資源，從 `/MyPortfolio/` 子路徑預覽。實際瀏覽器須走完整開局→遊玩→結算→重玩、暫停／繼續、窄螢幕及減少動態；viewport模擬不冒稱實機。遊戲與Motion Lab下架分成兩次提交／發布；不得恢復已下架內容。正式版號依協作規範仍為v1.39，部署與成果驗收分開。
+
+CSS版面更新時同步更新HTML的樣式查詢版本，避免已開過遊戲的瀏覽器沿用舊快取。本次結算收據使用 receipt2。
