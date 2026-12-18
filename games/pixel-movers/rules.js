@@ -1,9 +1,10 @@
-import {LEVELS,COLORS} from './levels.js?v=1';
+import {LEVELS,COLORS} from './levels.js?v=hard10';
 const clone=x=>JSON.parse(JSON.stringify(x));
 function snapshot(g){return clone({level:g.level,pixels:g.pixels,queues:g.queues,slots:g.slots,cursor:g.cursor,removed:g.removed,moves:g.moves});}
 export function createGame(level=0){const d=LEVELS[level];return {level,pixels:[...d.pixels],queues:clone(d.queues),slots:[null,null,null],cursor:0,removed:0,moves:0,undoLeft:1,before:null};}
 // Flood only empty cells connected to the outside; enclosed holes do not expose pixels.
-export function exposed(g){const {width:w,height:h}=LEVELS[g.level],seen=new Set(),todo=[[-1,-1]],out=new Set();while(todo.length){const[x,y]=todo.pop(),key=x+','+y;if(x< -1||x>w||y< -1||y>h||seen.has(key))continue;seen.add(key);if(x>=0&&x<w&&y>=0&&y<h&&g.pixels[y*w+x]){out.add(y*w+x);continue;}todo.push([x-1,y],[x+1,y],[x,y-1],[x,y+1]);}return out;}
+const edgeCache=new WeakMap();
+export function exposed(g){const old=edgeCache.get(g);if(old&&old.pixels===g.pixels&&old.removed===g.removed)return old.open;const {width:w,height:h}=LEVELS[g.level],seen=new Uint8Array(w*h),todo=[],out=new Set();function visit(i){if(g.pixels[i]){out.add(i);return;}if(!seen[i]){seen[i]=1;todo.push(i);}}for(let x=0;x<w;x++){visit(x);visit((h-1)*w+x);}for(let y=1;y<h-1;y++){visit(y*w);visit(y*w+w-1);}while(todo.length){const i=todo.pop(),x=i%w,y=Math.floor(i/w);if(x)visit(i-1);if(x<w-1)visit(i+1);if(y)visit(i-w);if(y<h-1)visit(i+w);}edgeCache.set(g,{pixels:g.pixels,removed:g.removed,open:out});return out;}
 export function availableColors(g){const open=exposed(g);return [...new Set([...open].map(i=>g.pixels[i]))].sort();}
 export function jobs(g){const open=exposed(g);return g.slots.map(s=>s?[...open].filter(i=>g.pixels[i]===s.color).sort((a,b)=>a-b):[]);}
 export function state(g){if(!g.pixels.some(Boolean))return 'won';if(jobs(g).some(j=>j.length))return 'moving';if(g.slots.every(Boolean))return 'blocked';return g.slots.some(Boolean)?'waiting':'ready';}

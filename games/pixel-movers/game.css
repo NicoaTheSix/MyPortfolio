@@ -3,3 +3,5 @@
 .slot strong .remaining{font-size:24px}
 
 .slot.loaded:not(.waiting) img{animation:worker-step .45s steps(2,end) infinite}@keyframes worker-step{50%{transform:translateX(5px) translateY(-2px)}}body.reduced .slot img{animation:none}@media(prefers-reduced-motion:reduce){.slot img{animation:none!important}}
+
+nav{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}nav button{min-height:44px;font-size:13px;padding:5px 2px}.scene-title h2{font-size:14px}.scene-title{align-items:flex-start}
