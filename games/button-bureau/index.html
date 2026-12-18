@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f3efcf">
+  <meta name="description" content="下班補件地獄：15秒戳下班章，得到更多補件。原創單手手機小遊戲，免登入、無追蹤、可重玩。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>下班補件地獄｜再一章就下班，真的。</title>
+  <link rel="icon" href="bureau.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="game.css">
+</head>
+<body>
+  <main class="game" data-game data-state="ready">
+    <header class="topbar">
+      <a href="../../#website-demos" class="back" aria-label="返回Nicoa作品集">← 作品集</a>
+      <span class="office-code">廢務局 / 窗口 404</span>
+      <button class="sound" type="button" data-sound aria-pressed="false">音效：關</button>
+    </header>
+    <section class="masthead" aria-labelledby="game-title">
+      <div><p class="kicker">本局不受理準時下班</p><h1 id="game-title">下班<span>補件地獄</span></h1><p class="subtitle">再一章就下班。真的。（法務說不能保證）</p></div>
+      <img class="bureaucrat" src="bureau.svg" width="108" height="120" alt="原創角色廢務蛙，捧著咖啡無辜地加班">
+    </section>
+    <section class="dashboard" aria-label="本局分數與時間">
+      <div class="timer"><span>距離強制下班</span><strong><output data-time>15.0</output><small>秒</small></strong></div>
+      <div><span>荒謬績效</span><strong><output data-score>0</output><small>分</small></strong></div>
+      <div><span>補件次數</span><strong><output data-hits>0</output><small>次</small></strong></div>
+    </section>
+    <progress class="timebar" max="15000" value="15000" aria-label="本局剩餘時間" data-progress></progress>
+    <section class="desk" aria-label="蓋章遊戲區">
+      <div class="reply"><span class="reply-label">主管說</span><p role="status" aria-live="polite" data-feedback>打卡可以。下班不行。</p></div>
+      <div class="board" data-board aria-label="六個公務窗口">
+        <button type="button" class="window" data-slot="0" disabled><span class="number">01號窗口</span><strong>找主管</strong><small>主管在找你</small></button>
+        <button type="button" class="window target" data-slot="1" disabled><span class="number">02號窗口</span><strong>下班</strong><small>戳這個！</small></button>
+        <button type="button" class="window" data-slot="2" disabled><span class="number">03號窗口</span><strong>重填</strong><small>黑筆不算藍筆</small></button>
+        <button type="button" class="window" data-slot="3" disabled><span class="number">04號窗口</span><strong>開會中</strong><small>會議沒有議題</small></button>
+        <button type="button" class="window" data-slot="4" disabled><span class="number">05號窗口</span><strong>紙本呢</strong><small>電子檔請印出來</small></button>
+        <button type="button" class="window" data-slot="5" disabled><span class="number">06號窗口</span><strong>先等等</strong><small>等下一個工作日</small></button>
+      </div>
+      <div class="cover welcome" data-welcome>
+        <span class="paperclip" aria-hidden="true">〰</span><p class="notice-code">員工求生須知 / 第87版</p><h2>你只是想下班。</h2>
+        <p>15 秒內，專戳會換位置的<br><b class="red-word">「下班」章</b>。每戳一次，就得補件。</p>
+        <p class="fineprint">戳錯不扣分。每第5章是金章，拿3分。<br>目標只在戳中後移動，不偷跑。</p>
+        <button class="big-action" type="button" data-start>開始受苦 <span>15秒</span></button>
+        <small>單手點按就能玩。不用鍵盤，不必登入。</small>
+      </div>
+      <div class="cover paused" data-paused hidden>
+        <span class="seal">離席中</span><h2>上廁所也要補件？</h2><p>不用。計時已暫停，放心回來。</p><button class="big-action" type="button" data-resume>繼續補件</button>
+      </div>
+      <div class="cover result" data-result hidden>
+        <span class="notice-code">廢務局 · 下班鑑定報告</span><h2 data-rank>尚未核發</h2>
+        <div class="receipt-score"><strong data-result-score>0</strong><span>荒謬績效</span></div>
+        <p data-verdict>主管正在發明新的流程。</p>
+        <dl class="receipt"><div><dt>補件成功</dt><dd data-result-hits>0次</dd></div><div><dt>走錯窗口</dt><dd data-result-misses>0次</dd></div><div><dt>加班費</dt><dd>謝謝你的熱情</dd></div></dl>
+        <button class="big-action" type="button" data-replay>不服，再補一次 ↻</button><p class="fineprint">本遊戲純屬虛構。如有雷同，建議下班。</p>
+      </div>
+    </section>
+    <div class="bottom-controls"><button type="button" data-pause disabled>暫停</button><span data-hint>金章每5次出現，還是照戳！</span><button type="button" data-reduce-motion aria-pressed="false">減少動態</button></div>
+    <footer><span>原創糞作 / Nicoa’Lab</span><span>無登入 · 無追蹤 · 成績不儲存</span></footer>
+    <noscript><p class="noscript">這個遊戲需要 JavaScript。啟用後重新整理即可遊玩；沒有登入或外部追蹤。</p></noscript>
+  </main>
+  <script type="module" src="game.js"></script>
+</body>
+</html>

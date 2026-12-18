@@ -1,0 +1,27 @@
+import {readFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';
+import {parseHTML} from 'linkedom';
+import {DURATION,createRound,nextTarget,tick,stamp,pauseRound,resumeRound,rank} from './rules.js';
+const absolute=file=>fileURLToPath(new URL(file,import.meta.url));
+const files=['index.html','game.css','bureau.svg','game.js','rules.js'];
+const args=process.argv.slice(2),url=args.includes('--url')?args[args.indexOf('--url')+1]:null;
+console.log('[0/4] Inputs:',...files.map(absolute),url||'static mode');console.log('[0/4] Output: terminal checks only; no file changes.');
+let round=createRound(1000,()=>0);assert.equal(round.remaining,DURATION);assert.equal(round.target,0);
+for(let i=0;i<10;i++){const old=round.target;const outcome=stamp(round,old,1001+i,()=>.99);assert.equal(outcome.type,'hit');assert.notEqual(round.target,old);assert(round.target>=0&&round.target<6);}
+assert.equal(round.score,14);assert.equal(round.hits,10);assert.equal(stamp(round,(round.target+1)%6,1100).type,'miss');assert.equal(round.score,14);
+pauseRound(round,2000);const remaining=round.remaining;tick(round,900000);assert.equal(round.remaining,remaining);assert.equal(stamp(round,round.target,3000).type,'inactive');resumeRound(round,10000);assert.equal(round.deadline,10000+remaining);
+tick(round,round.deadline);assert.equal(round.status,'ended');assert.equal(stamp(round,round.target,round.deadline).type,'inactive');assert.equal(round.hits,10);
+const replay=createRound(0,()=>.5);assert.equal(replay.score,0);assert.equal(replay.hits,0);assert.equal(replay.misses,0);assert.equal(replay.remaining,15000);assert.equal(stamp(replay,replay.target,15000).type,'inactive');
+for(let slot=0;slot<6;slot++)for(const random of [0,.2,.4,.6,.8,1])assert.notEqual(nextTarget(slot,()=>random),slot);
+assert(rank(0)[0].includes('拒絕'));assert(rank(30)[0].includes('補件機'));
+console.log('[1/4] Scoring, gold stamps, valid target changes, deadline rejection, pause/resume and clean replay passed.');
+const html=await readFile(absolute('index.html'),'utf8'),doc=parseHTML(html).document;
+assert.equal(doc.documentElement.lang,'zh-Hant');assert.equal(doc.querySelectorAll('[data-slot]').length,6);assert(doc.querySelector('[data-replay]'));assert(doc.querySelector('[data-resume]'));assert(doc.querySelector('noscript'));assert.equal(doc.querySelector('meta[name=viewport]').content.includes('user-scalable=no'),false);
+for(const button of doc.querySelectorAll('button'))assert.equal(button.getAttribute('type'),'button');
+const source=(await Promise.all(['game.js','rules.js'].map(file=>readFile(absolute(file),'utf8')))).join('\n');
+assert(!/fetch\(|sendBeacon|localStorage|sessionStorage|document\.cookie|XMLHttpRequest|serviceWorker|https?:\/\//.test(source));assert(!/https?:\/\//.test(html));
+assert(html.includes("connect-src 'none'"));assert(html.includes('aria-live="polite"'));assert.equal(doc.querySelector('[data-sound]').getAttribute('aria-pressed'),'false');
+console.log('[2/4] Native controls, static instructions, opt-in audio and no tracking/storage/external connections verified.');
+if(url){for(const file of files){const response=await fetch(new URL(file,url),{signal:AbortSignal.timeout(20000)});assert.equal(response.status,200,file);const remote=(await response.text()).replace(/\r\n/g,'\n'),local=(await readFile(absolute(file),'utf8')).replace(/\r\n/g,'\n');assert.equal(remote,local,file+' public content');if(file.endsWith('.js'))assert(/javascript/.test(response.headers.get('content-type')));}const old=await fetch(new URL('../../demos/motion-lab/',url));assert.equal(old.status,404,'Motion Lab remains offline');console.log('[3/4] Five public files match and Motion Lab remains 404.');}else console.log('[3/4] HTTP not requested.');
+console.log('[4/4] Checks passed. Full gameplay and viewport validation require the actual browser.');

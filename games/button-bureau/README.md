@@ -1,0 +1,19 @@
+# 下班補件地獄
+
+原創單手手機遊戲，公開路徑 `/MyPortfolio/games/button-bureau/`。15秒內戳「下班」章，每戳中移至另一窗口；每第5次為金章，3分，其餘1分。戳錯不扣分，目標不會因手指接近或自行定時逃跑。結算依績效發出荒謬評語，能立即重玩。
+
+## 輸入輸出與流程
+
+絕對目錄：`C:\Users\nick5\Documents\ChatGPT\Portfolio 網站設置\.preview\reference-studies\games\button-bureau`。
+
+輸入為同目錄 `index.html`、`game.css`、`bureau.svg`、`game.js`、`rules.js`。手寫HTML/CSS及原創SVG，無建置與素材下載；瀏覽器載入前端模組，在控制台先列出輸入／顯示輸出的完整URL，再顯示0/3至3/3初始化進度。輸出只有記憶體狀態、畫面與選擇開啟的Web Audio合成音效，不寫檔、不儲存成績、不發出資料請求。
+
+程式流程：靜態大按鈕與說明 → 使用者開始 → 用performance.now計算15秒截止時間 → 原生click事件計分並換窗口 → 時間到結算 → 重玩建立全新局。暫停保留剩餘時間，分頁隱藏時自動暫停，回來須按繼續，避免背景扣秒。每局只保留一個計時器，過截止時間的點擊不計分。
+
+音效預設關閉，只在使用者開啟後建立音訊環境；不使用麥克風。系統減少動態與手動按鈕均可停掉裝飾動畫，不影響玩法。六個原生按鈕、色彩以外的文字提示、暫停及重玩不用hover或鍵盤；視窗可直式縮至320px，橫式另有排版。不載入Portfolio的GA、外部字型或其他服務；CSP禁止網路資料連線，無登入、cookie、storage、service worker或遙測。
+
+## 驗證與部署
+
+根目錄執行 `node games/button-bureau/check.mjs`，先列絕對輸入與輸出，再分階段驗證計分、移動、截止、暫停、重玩、靜態入口及無追蹤。加 `--url https://nicoathesix.github.io/MyPortfolio/games/button-bureau/` 後，核對5個公開遊戲檔案HTTP內容、MIME及舊Motion Lab入口仍404。只輸出終端。
+
+`serve.mjs` 明確加入5個公開資源，從 `/MyPortfolio/` 子路徑預覽。實際瀏覽器須走完整開局→遊玩→結算→重玩、暫停／繼續、窄螢幕及減少動態；viewport模擬不冒稱實機。遊戲與Motion Lab下架分成兩次提交／發布；不得恢復已下架內容。正式版號依協作規範仍為v1.39，部署與成果驗收分開。

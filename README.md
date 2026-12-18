@@ -555,3 +555,7 @@ node .\prepare-portfolio-locales.mjs 'C:\素材\services-en.png' 'C:\素材\busi
 ## Motion Lab 暫時下架（2026-12-18）
 
 依使用者新指示，撤下耳機、海報、七個特效、參考頁及雙語首頁入口。原始碼保留於Git快照e4fa021與本機封存，普通反向提交不清除歷史。下架先獨立發布，其他作品與未提交工作保持原樣。範圍、恢復依據及公開404檢查見 [下架驗證流程](tools/motion-lab-takedown/README.md)。正式版號維持v1.39。
+
+## 原創手機遊戲：下班補件地獄
+
+獨立入口 `/MyPortfolio/games/button-bureau/`，雙語首頁新增遊戲卡；繁體中文遊戲原生按鈕支援單手觸控、15秒計時、補件換位、金章、暫停、結算及重玩。沒有登入、追蹤或成績儲存，音效預設關閉。五個公開資源列入 `serve.mjs` 白名單。流程、絕對輸入輸出與檢查見 [遊戲 README](games/button-bureau/README.md)。下架與遊戲分別發布，Motion Lab不恢復，其他作品不改動；正式版號維持v1.39。
