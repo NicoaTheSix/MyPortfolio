@@ -16,7 +16,7 @@ const publicFiles = new Set(['brand.css','index.html', 'styles.css', 'script.js'
 for(const file of ['index.html','game.css','bureau.svg','game.js','rules.js'])publicFiles.add('games/button-bureau/'+file);
 for(const file of ['index.html','game.css','game.js','rules.js','scene.js','elevator.svg'])publicFiles.add('games/clockout-gates/'+file);
 for(const file of ['index.html','game.css','game.js','levels.js','rules.js','art.js','case.svg'])publicFiles.add('games/suitcase-sit/'+file);
-for(const file of ['index.html','game.css','game.js','levels.js','rules.js','movers.svg','bank.js','sets.js','image-sources.json','hints.js','hint-worker.js'])publicFiles.add('games/pixel-movers/'+file);
+for(const file of ['index.html','game.css','game.js','levels.js','rules.js','movers.svg','bank.js','sets.js','image-sources.json','hints.js','hint-worker.js','preview.js'])publicFiles.add('games/pixel-movers/'+file);
 const moverSources=JSON.parse(await readFile(path.join(root,'games/pixel-movers/image-sources.json'),'utf8'));for(const work of moverSources.works){if(!/^assets\/art-\d+\.jpg$/.test(work.thumbnail))throw new Error('Invalid artwork public path');publicFiles.add('games/pixel-movers/'+work.thumbnail);}
 for (const file of await readdir(path.join(root, 'assets/home-images'))) {
   if (/^[a-z0-9-]+-\d+\.webp$/.test(file)) publicFiles.add(`assets/home-images/${file}`);

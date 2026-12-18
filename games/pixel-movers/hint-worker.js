@@ -1,5 +1,5 @@
 import {LEVELS} from './levels.js?v=extreme';
-import {solveHint} from './hints.js?v=hint2';
+import {solveHint} from './hints.js?v=screen1';
 self.onmessage=({data})=>{
  const {request,snapshot,definition}=data;
  try{LEVELS[snapshot.level]=definition;self.postMessage({request,...solveHint(snapshot)});}

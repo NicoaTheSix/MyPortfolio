@@ -1,4 +1,4 @@
-import {dispatch,step,state} from './rules.js?v=extreme';
+import {dispatch,step,state} from './rules.js?v=screen1';
 // Search only disposable copies. The game rules and the player's undo are untouched.
 const copy=g=>({...g,pixels:[...g.pixels],queues:g.queues.map(q=>q.map(t=>({...t}))),slots:g.slots.map(s=>s?{...s}:null),before:null});
 const key=g=>g.pixels.map(c=>c||'.').join('')+'|'+g.queues.map(q=>q.length).join(',')+'|'+g.slots.map(s=>s?s.color+':'+s.left+':'+s.entry:'-').join(',')+'|'+g.cursor;

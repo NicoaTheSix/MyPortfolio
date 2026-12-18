@@ -1,17 +1,19 @@
 import {LEVELS,COLORS} from './levels.js?v=extreme';
 import {BANK} from './bank.js?v=extreme';
 import {selectSet,freshSeed} from './sets.js?v=extreme';
-import {createGame,exposed,jobs,state,dispatch,step,undo,waitingReason,reset} from './rules.js?v=extreme';
-import {hintSnapshot,hintFingerprint} from './hints.js?v=hint2';
-const $=s=>document.querySelector(s),directions={all:'全部',N:'上口↓',E:'右口←',S:'下口↑',W:'左口→'};
+import {createGame,exposed,jobs,state,dispatch,step,undo,waitingReason,reset} from './rules.js?v=screen1';
+import {hintSnapshot,hintFingerprint} from './hints.js?v=screen1';
+import {previewDispatch,relaySlots} from './preview.js?v=screen1';
+const $=s=>document.querySelector(s),directions={all:'全邊',N:'上↓',E:'右←',S:'下↑',W:'左→'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const label=c=>COLORS[c].name+COLORS[c].symbol;
-let games=[],g,selected=0,timer=null,announcedWin=false,previewEntry='all',setSeed=0;const wins=new Set();
+let games=[],g,selected=0,timer=null,announcedWin=false,previewEntry='all',setSeed=0,selectedColumn=null,relayTotal=0;
+const wins=new Set(),relayMarks=new Set();
 let hintWorker=null,hintTimeout=null,hintRequest=0,hintPending=false,hintColumn=null;
-function markHint(){for(const button of document.querySelectorAll('[data-column]')){const marked=Number(button.dataset.column)===hintColumn;button.classList.toggle('hinted',marked);if(marked)button.setAttribute('aria-describedby','hint-text');else button.removeAttribute('aria-describedby');}}
+function markHint(){for(const button of document.querySelectorAll('#queues [data-column]')){const marked=Number(button.dataset.column)===hintColumn;button.classList.toggle('hinted',marked);if(marked)button.setAttribute('aria-describedby','hint-text');else button.removeAttribute('aria-describedby');}}
 function stopHintWorker(){hintWorker?.terminate();hintWorker=null;clearTimeout(hintTimeout);hintTimeout=null;}
 function clearHint(){hintRequest++;stopHintWorker();hintPending=false;hintColumn=null;$('#hint').disabled=false;$('#hint').textContent='? 提示';$('#hint-panel').hidden=true;delete $('#hint-panel').dataset.status;$('#hint-text').textContent='';markHint();}
-function hintMessage(message,status){$('#hint-panel').hidden=false;$('#hint-panel').dataset.status=status;$('#hint-text').textContent=message;$('#hint-panel').scrollIntoView({block:'center',behavior:'instant'});}
+function hintMessage(message,status){$('#hint-panel').hidden=false;$('#hint-panel').dataset.status=status;$('#hint-text').textContent=message;}
 function requestHint(){
  stopHintWorker();const request=++hintRequest;hintColumn=null;markHint();
  if(state(g)==='won'){hintMessage('這張圖已經搬完，可以選下一關或重玩。','complete');return;}
@@ -31,35 +33,59 @@ function requestHint(){
   else hintMessage('這次未能在計算上限內確認下一步，結果未知，不代表無解。可以稍後再按提示，或自己繼續規劃。','unknown');
  };
  try{
-  hintWorker=new Worker(new URL('./hint-worker.js?v=hint2',import.meta.url),{type:'module'});
+  hintWorker=new Worker(new URL('./hint-worker.js?v=screen1',import.meta.url),{type:'module'});
   hintWorker.onmessage=({data})=>{if(data.request===request)finish(data);};
   hintWorker.onerror=()=>finish({status:'unknown'});
   hintTimeout=setTimeout(()=>finish({status:'unknown'}),6500);
   hintWorker.postMessage({request,snapshot,definition});
  }catch{finish({status:'unknown'});}
 }
-function render(queues=true){const d=LEVELS[g.level],open=exposed(g,previewEntry),work=jobs(g),phase=state(g),total=d.pixels.filter(Boolean).length;
- if(queues){$('#chapters').innerHTML=LEVELS.map((level,i)=>`<button data-level="${i}" aria-current="${g.level===i}" aria-label="第${i+1}關 ${esc(level.name)}" title="${esc(level.name)}">${wins.has(i)?'✓ ':''}${String(i+1).padStart(2,'0')}</button>`).join('');
-  d.palette.forEach((rgb,i)=>{const key='ABCD'[i],variable=['gold','pink','blue','green'][i];document.documentElement.style.setProperty('--'+variable,`rgb(${rgb.join(',')})`);document.documentElement.style.setProperty('--ink-'+key,rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722<120?'#fff9ea':'#172c2a');});
-  $('#art-title').textContent=d.source.title;$('#artist').textContent=d.source.artist;$('#source-link').href=d.source.page;$('#original').src=d.source.thumbnail;$('#original').alt=d.source.title+'，CC0原作參考';$('#pixels').style.setProperty('--columns',d.width);
+
+function teamMarkup(t,column,back=false){return `<${back?'div':'button'} class="team ${back?'back ':''}color-${t.color}" ${back?'':`data-column="${column}" aria-pressed="${selectedColumn===column}" aria-label="預覽第${column+1}列${label(t.color)}隊，載量${t.total}，${directions[t.entry]}"`}><span class="symbol">${COLORS[t.color].symbol}</span><strong>${t.total}</strong><small>${directions[t.entry]}${back?'':'・點選預演'}</small></${back?'div':'button'}>`;}
+function render(queues=true){
+ const d=LEVELS[g.level],open=exposed(g,previewEntry),work=jobs(g),phase=state(g),total=d.pixels.filter(Boolean).length;
+ if(queues){
+  $('#chapters').innerHTML=LEVELS.map((level,i)=>`<button data-level="${i}" aria-current="${g.level===i}" aria-label="第${i+1}關 ${esc(level.name)}">${wins.has(i)?'✓ ':''}${String(i+1).padStart(2,'0')}</button>`).join('');
+  d.palette.forEach((rgb,i)=>{const key='ABCD'[i];document.documentElement.style.setProperty('--'+['gold','pink','blue','green'][i],`rgb(${rgb.join(',')})`);document.documentElement.style.setProperty('--ink-'+key,rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722<120?'#fff9ea':'#172c2a');});
+  $('#art-title').textContent=d.source.title;$('#artist').textContent=d.source.artist;$('#source-link').href=d.source.page;$('#original').src=d.source.thumbnail;$('#original').alt=d.source.title+'，CC0原作參考';$('#level-note').textContent='觀察取貨入口與後排，預演只說眼前結果。';
+  $('#queues').innerHTML=g.queues.map((q,i)=>`<div class="queue">${q.length?teamMarkup(q[0],i):'<span class="queue-empty">出發完畢</span>'}<span class="queue-peek">第${i+1}列 · ${q.length>1?'後 '+q.slice(1,3).map(t=>label(t.color)+t.total+directions[t.entry]).join(' '):'後排空'}</span></div>`).join('');
  }
- $('#heading').textContent=String(g.level+1).padStart(2,'0')+'｜極難名畫';$('#game').dataset.phase=phase;$('#game').dataset.puzzle=d.id;$('#progress').textContent=`${g.removed} / ${total} 格`;$('#meter').max=total;$('#meter').value=g.removed;
- const firstByColor=new Map();for(const i of [...open].sort((a,b)=>a-b))if(!firstByColor.has(g.pixels[i]))firstByColor.set(g.pixels[i],i);
- $('#pixels').innerHTML=g.pixels.map((c,i)=>`<span class="pixel ${c?'filled color-'+c+(open.has(i)?' exposed':'')+(firstByColor.get(c)===i?' next-pick':''):'empty'}" data-pixel="${i}" aria-hidden="true">${c?COLORS[c].symbol:''}</span>`).join('');
- const available=[...new Set([...open].map(i=>g.pixels[i]))].map(label).join('、');$('#board').setAttribute('aria-label',d.name+'，'+g.removed+'格已搬；預覽'+directions[previewEntry]+'可取：'+available);$('#edge-info').textContent=directions[previewEntry]+'可取：'+available;for(const b of document.querySelectorAll('[data-entry]'))b.setAttribute('aria-pressed',String(b.dataset.entry===previewEntry));
- $('#slots').innerHTML=g.slots.map((s,i)=>s?`<div class="slot loaded color-${s.color} ${work[i].length?'':'waiting'}" data-slot="${i}" aria-label="${esc(waitingReason(g,i))}"><img src="movers.svg" alt=""><strong><span>${COLORS[s.color].symbol}</span><span class="remaining">${s.left}</span></strong><small>${directions[s.entry]}・${work[i].length?'搬運中':'等開路'}</small></div>`:`<div class="slot" data-slot="${i}"><span class="slot-label">暫存 ${i+1}</span><small>空位</small></div>`).join('');
- if(queues)$('#queues').innerHTML=g.queues.map((q,i)=>`<div class="queue"><span class="queue-label">第 ${i+1} 列</span>${q.length?q.map((t,n)=>n?`<div class="team back color-${t.color}" aria-label="後排${label(t.color)}隊 ${t.total}，${directions[t.entry]}"><span class="symbol">${COLORS[t.color].symbol}</span><strong>${t.total}</strong><small>${directions[t.entry]}</small></div>`:`<button class="team color-${t.color}" data-column="${i}" aria-label="派出第${i+1}列${label(t.color)}隊，載量${t.total}，${directions[t.entry]}"><span class="symbol">${COLORS[t.color].symbol}</span><strong>${t.total}</strong><small>${directions[t.entry]}・點我出發</small></button>`).join(''):'<span class="queue-empty">出發完畢</span>'}</div>`).join('');
- for(const b of document.querySelectorAll('[data-column]'))b.disabled=g.slots.every(Boolean)||phase==='won';$('#undo').disabled=!g.undoLeft||!g.before;$('#undo').textContent=g.undoLeft?'↶ 復原一次':'↶ 復原已用完';$('#level-note').textContent=d.note;
- $('.notice').classList.toggle('blocked',phase==='blocked');$('#status-heading').textContent=phase==='blocked'?'暫存塞住了！三隊都在等':phase==='moving'?'搬運中，有空位仍可派隊':phase==='won'?'整張圖搬完了！':'看入口、看後排，再派隊';
- $('#waiting').innerHTML=g.slots.map((s,i)=>s&&!work[i].length?`<p>${esc(waitingReason(g,i))}</p>`:'').join('');if(phase==='blocked')$('#feedback').textContent='三隊都碰不到指定入口的同色格。可撤回最後一隊；若錯在更早，重試同圖重新規劃。';markHint();
+ const p=Number.isInteger(selectedColumn)?previewDispatch(g,selectedColumn):null,orders=new Map(p?.pixels.map((pixel,i)=>[pixel,i+1])||[]);
+ $('#game').dataset.phase=phase;$('#game').dataset.puzzle=d.id;$('#game').dataset.queued=g.queues.flat().length;$('#game').dataset.relay=relayTotal;$('#game').dataset.selectedColumn=selectedColumn??'';
+ $('#heading').textContent=String(g.level+1).padStart(2,'0')+' / 10';$('#progress').textContent=`${g.removed} / ${total}`;$('#meter').max=total;$('#meter').value=g.removed;
+ $('#pixels').innerHTML=g.pixels.map((c,i)=>`<span class="pixel ${c?'filled color-'+c+(open.has(i)?' exposed':'')+(orders.has(i)?' predicted':''):'empty'}" data-pixel="${i}" ${orders.has(i)?`data-order="${orders.get(i)}"`:''} aria-hidden="true">${c?COLORS[c].symbol:''}</span>`).join('');
+ const available=[...new Set([...open].map(i=>g.pixels[i]))].map(label).join(' ');$('#board').setAttribute('aria-label',d.name+'，'+g.removed+'格已搬；'+directions[previewEntry]+'可取 '+available+(p?.ok?'；本隊預演可搬'+p.moved+'格，還等'+p.remaining+'格':''));$('#edge-info').textContent='可取 '+available;$('#entry-select').value=previewEntry;
+ $('#slots').innerHTML=g.slots.map((s,i)=>s?`<div class="slot loaded color-${s.color}${work[i].length?'':' waiting'}${relayMarks.has(i)?' relay':''}" data-slot="${i}" aria-label="泊位${i+1}，${esc(waitingReason(g,i))}"><strong>${COLORS[s.color].symbol} <span class="remaining">${s.left}</span></strong><small>${i+1} · ${directions[s.entry]} ${work[i].length?'搬運':'等路'}</small></div>`:`<div class="slot" data-slot="${i}" aria-label="泊位${i+1}空位"><span>泊位 ${i+1}</span><small>空位</small></div>`).join('');
+ for(const b of document.querySelectorAll('#queues [data-column]')){b.disabled=g.slots.every(Boolean)||phase==='won';b.setAttribute('aria-pressed',String(Number(b.dataset.column)===selectedColumn));}
+ $('#undo').disabled=!g.undoLeft||!g.before;$('#undo').textContent=g.undoLeft?'↶ 復原一次':'↶ 已用完';$('#send').disabled=!p?.ok||phase==='won';
+ if(p?.ok){const t=g.queues[selectedColumn][0];$('#preview-title').textContent=`第${selectedColumn+1}列 ${label(t.color)} ${directions[t.entry]} · 可搬 ${p.moved}/${p.total}`;$('#preview-text').textContent=`還等 ${p.remaining} 格。暫不再派隊的預演，非通關保證。`;$('#send').textContent=p.moved?'出發 →':'出發等路';}
+ else{$('#preview-title').textContent=p?'暫時不能出發':'點選一隊，先看能搬多少';$('#preview-text').textContent=p?p.message:'預演不出車，也不消耗復原。';$('#send').textContent='出發 →';}
+ $('#send').dataset.previewMoved=p?.ok?p.moved:'';$('#send').dataset.previewRemaining=p?.ok?p.remaining:'';
+ $('.notice').classList.toggle('blocked',phase==='blocked');$('.notice').classList.toggle('active-relay',relayTotal>0);$('#relay-badge').textContent=relayTotal?'接力 ×'+relayTotal:phase==='blocked'?'泊位塞住了':'五泊位待命';
+ if(phase==='blocked')$('#feedback').textContent='五隊都在等路，可復原或重試。';markHint();
 }
 function clearWork(){clearTimeout(timer);timer=null;for(const a of $('#flights').getAnimations({subtree:true}))a.cancel();$('#flights').replaceChildren();}
-function fly(e){if($('#motion').checked||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const a=$(`[data-pixel="${e.pixel}"]`).getBoundingClientRect(),b=$(`[data-slot="${e.slot}"]`).getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)return;const y=Math.max(18,Math.min(innerHeight-40,a.y+4)),bot=document.createElement('span');bot.className='bot';bot.innerHTML=`<img src="movers.svg" alt=""><b class="color-${e.color}">${COLORS[e.color].symbol}</b>`;$('#flights').append(bot);const animation=bot.animate([{transform:`translate(${b.x+b.width/2-12}px,${b.y+10}px)`,opacity:.4},{transform:`translate(${a.x+a.width/2-12}px,${y}px)`,opacity:1,offset:.45},{transform:`translate(${b.x+b.width/2-12}px,${b.y+10}px)`,opacity:0}],{duration:650,easing:'ease-in-out'});animation.onfinish=()=>bot.remove();}
+function clearEffects(){relayTotal=0;relayMarks.clear();selectedColumn=null;}
+function closeDialogs(){for(const d of document.querySelectorAll('dialog[open]'))d.close();}
+function fly(e){if($('#motion').checked||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const a=$(`[data-pixel="${e.pixel}"]`).getBoundingClientRect(),b=$(`[data-slot="${e.slot}"]`).getBoundingClientRect(),bot=document.createElement('span');bot.className='bot';bot.innerHTML='<img src="movers.svg" alt="">';$('#flights').append(bot);const animation=bot.animate([{transform:`translate(${a.x+a.width/2-10}px,${a.y}px)`,opacity:1},{transform:`translate(${b.x+b.width/2-10}px,${b.y+5}px)`,opacity:0}],{duration:400,easing:'ease-out'});animation.onfinish=()=>bot.remove();}
 function schedule(){if(timer===null)timer=setTimeout(tick,100);}
-function tick(){timer=null;const e=step(g);if(e){render(false);fly(e);if(e.finished)$('#feedback').textContent=label(e.color)+'隊裝滿離場，空出一個泊位。';}const phase=state(g);if(phase==='won'&&!announcedWin){clearHint();announcedWin=true;wins.add(g.level);render();$('#win-title').textContent='第'+(g.level+1)+'關，順利搬空！';$('#next').textContent=g.level<9?'下一張圖 →':'回第一張圖';$('#win').showModal();}else if(phase==='moving')schedule();else if(hintPending)requestHint();}
-function retry(){clearHint();clearWork();$('#win').close();reset(g);announcedWin=false;$('#feedback').textContent='同圖、同盤、同隊列重新開始。復原機會已補回。';render();}
-function changeLevel(i){clearHint();clearWork();$('#win').close();selected=i;g=games[i];announcedWin=state(g)==='won';previewEntry='all';$('#feedback').textContent=LEVELS[i].note;render();if(state(g)==='moving')schedule();window.scrollTo({top:0,behavior:'instant'});}
-function newGroup(seed){clearWork();$('#win').close();setSeed=Number(seed)>>>0;LEVELS.splice(0,LEVELS.length,...selectSet(setSeed));games=LEVELS.map((_,i)=>createGame(i));wins.clear();const url=new URL(location.href);url.searchParams.set('seed',String(setSeed));history.replaceState(null,'',url);$('#seed-link').href=url.href;$('#seed-link').textContent='組號 '+setSeed;$('#set-info').textContent='本地 '+BANK.length+' 題抽 10 題';$('#game').dataset.seed=String(setSeed);changeLevel(0);}
-$('#game').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.column!==undefined){clearHint();const r=dispatch(g,Number(b.dataset.column));$('#feedback').textContent=r.message;render();if(r.ok)schedule();return;}if(b.dataset.level!==undefined){changeLevel(Number(b.dataset.level));return;}if(b.dataset.entry){previewEntry=b.dataset.entry;render(false);return;}switch(b.id){case'hint':requestHint();break;case'undo':clearHint();clearWork();$('#feedback').textContent=undo(g).message;announcedWin=false;render();if(state(g)==='moving')schedule();break;case'retry':case'replay':retry();break;case'next':changeLevel((selected+1)%10);break;case'inspect':$('#win').close();break;case'new-set':{let seed=freshSeed();if(seed===setSeed)seed=(seed+1)>>>0;newGroup(seed);break;}}});
+function tick(){timer=null;const before=jobs(g),e=step(g);if(e){const opened=relaySlots(before,g);if(opened.length){opened.forEach(i=>relayMarks.add(i));relayTotal+=opened.length;$('#feedback').textContent='接力開路！泊位 '+opened.map(i=>i+1).join('、')+' 的隊伍動起來了。';}else if(e.finished)$('#feedback').textContent=label(e.color)+'隊裝滿，空出泊位。';render(false);if(opened.length&&!$('#motion').checked&&!matchMedia('(prefers-reduced-motion: reduce)').matches){for(const a of $('#relay-badge').getAnimations())a.cancel();$('#relay-badge').animate([{transform:'scale(1)'},{transform:'scale(1.1)'},{transform:'scale(1)'}],{duration:280});}fly(e);}const phase=state(g);if(phase==='won'&&!announcedWin){clearHint();selectedColumn=null;announcedWin=true;wins.add(g.level);render();$('#win-title').textContent='第'+(g.level+1)+'關，順利搬空！';$('#next').textContent=g.level<9?'下一張圖 →':'回第一張圖';$('#win').showModal();}else if(phase==='moving')schedule();else if(hintPending)requestHint();}
+function retry(){clearHint();clearWork();closeDialogs();clearEffects();reset(g);announcedWin=false;$('#feedback').textContent='同圖、同隊列重來，復原已補回。';render();}
+function changeLevel(i){clearHint();clearWork();closeDialogs();clearEffects();selected=i;g=games[i];announcedWin=state(g)==='won';previewEntry='all';$('#feedback').textContent='先點隊伍看預演，再按出發。';render();if(state(g)==='moving')schedule();}
+function newGroup(seed){clearWork();closeDialogs();setSeed=Number(seed)>>>0;LEVELS.splice(0,LEVELS.length,...selectSet(setSeed));games=LEVELS.map((_,i)=>createGame(i));wins.clear();const url=new URL(location.href);url.searchParams.set('seed',String(setSeed));history.replaceState(null,'',url);$('#seed-link').href=url.href;$('#seed-link').textContent='組號 '+setSeed;$('#set-info').textContent='本地 '+BANK.length+' 題抽 10 題';$('#game').dataset.seed=String(setSeed);changeLevel(0);}
+function fullQueues(){const out=$('#full-queues');out.innerHTML=g.queues.map((q,i)=>`<div class="full-queue"><h3>第${i+1}列</h3>${q.length?q.map((t,n)=>teamMarkup(t,i,n>0)).join(''):'已出發完'}</div>`).join('');$('#queue-dialog').showModal();}
+$('#game').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.close){$('#'+b.dataset.close).close();return;}
+ if(b.dataset.column!==undefined){clearHint();$('#queue-dialog').close();selectedColumn=Number(b.dataset.column);previewEntry=g.queues[selectedColumn][0]?.entry||'all';render(false);return;}
+ if(b.dataset.level!==undefined){changeLevel(Number(b.dataset.level));return;}
+ switch(b.id){
+ case'send':{if(selectedColumn===null)return;clearHint();relayMarks.clear();const r=dispatch(g,selectedColumn);selectedColumn=null;$('#feedback').textContent=r.message;render();if(r.ok&&state(g)==='moving')schedule();break;}
+ case'hint':requestHint();break;case'close-hint':$('#hint-panel').hidden=true;break;
+ case'undo':clearHint();clearWork();clearEffects();$('#feedback').textContent=undo(g).message;announcedWin=false;render();if(state(g)==='moving')schedule();break;
+ case'retry':case'replay':retry();break;case'next':changeLevel((selected+1)%10);break;case'inspect':$('#win').close();break;
+ case'show-levels':$('#levels-dialog').showModal();break;case'show-help':$('#help-dialog').showModal();break;case'show-queues':fullQueues();break;
+ case'new-set':{let seed=freshSeed();if(seed===setSeed)seed=(seed+1)>>>0;newGroup(seed);break;}
+ }});
+$('#entry-select').addEventListener('change',e=>{previewEntry=e.target.value;render(false);});
 $('#motion').checked=matchMedia('(prefers-reduced-motion: reduce)').matches;$('#motion').addEventListener('change',e=>{document.body.classList.toggle('reduced',e.target.checked);if(e.target.checked)$('#flights').replaceChildren();});document.body.classList.toggle('reduced',$('#motion').checked);$('#color-key').innerHTML=Object.entries(COLORS).map(([c,d])=>`<span class="color-${c}">${d.name} ${d.symbol}</span>`).join('');
 const requested=new URL(location.href).searchParams.get('seed');newGroup(requested!==null&&/^\d{1,10}$/.test(requested)?Number(requested):freshSeed());
