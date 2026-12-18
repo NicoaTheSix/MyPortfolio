@@ -552,8 +552,6 @@ node .\prepare-portfolio-locales.mjs 'C:\素材\services-en.png' 'C:\素材\busi
 
 2026-11-27：已驗收的卡片版位於 https://nicoathesix.github.io/MyPortfolio/christmas/cards/ ，雙語首頁的歷年紀錄入口連到此頁；原文列表仍在 /christmas/ 。支援年度雙色卡片、閉合圖案、直角內外框、向上抽取再落回前層及置中淡入原文。發布與驗證流程見 tools/christmas/README.md。
 
-## 互動設計實驗室（2026-12-18）
+## Motion Lab 暫時下架（2026-12-18）
 
-雙語首頁「示範網站」新增 `/MyPortfolio/demos/motion-lab/`，包含隙聲 GAP 02 原創 3D 耳機、可編輯 SVG / PNG 序列海報及七個獨立特效。四篇指定來源按 A/B/C/D 分組；第四篇只整理。作品、模型與海報均為本次原創，Three.js MIT 授權保留於 `demos/motion-lab/THREE-LICENSE.txt`。沒有加入第三方影片、插畫、模型或付費元件。
-
-根目錄 `serve.mjs` 增加本批公開資源白名單及 `.mjs` MIME。程式輸入輸出絕對路徑、建置進度、靜態檢查、HTTP 比對與手機模擬流程見 [實驗室 README](demos/motion-lab/README.md)；公開來源見 [參考文件](demos/motion-lab/references.md)。依使用者更新指示完成後直接發布；正式版號依共同規範維持 v1.39，另以本批 Git 快照追蹤成果驗收。
+依使用者新指示，撤下耳機、海報、七個特效、參考頁及雙語首頁入口。原始碼保留於Git快照e4fa021與本機封存，普通反向提交不清除歷史。下架先獨立發布，其他作品與未提交工作保持原樣。範圍、恢復依據及公開404檢查見 [下架驗證流程](tools/motion-lab-takedown/README.md)。正式版號維持v1.39。
