@@ -9,9 +9,14 @@ const port = Number(process.env.PORT || 4173);
 console.log(`[0/3] 輸入目錄（絕對路徑）：${root}`);
 console.log(`[0/3] 輸出：本機預覽 http://127.0.0.1:${port}/MyPortfolio/，不寫入檔案。`);
 const types = { '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.png':'image/png', '.gif':'image/gif', '.svg':'image/svg+xml', '.json':'application/json; charset=utf-8', '.mp4':'video/mp4', '.csv':'text/csv; charset=utf-8', '.xlsx':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', '.srt':'text/plain; charset=utf-8', '.txt':'text/plain; charset=utf-8', '.md':'text/markdown; charset=utf-8', '.zip':'application/zip' };
+types['.mjs']='text/javascript; charset=utf-8';
 types['.webp']='image/webp';
 types['.pdf']='application/pdf';
 const publicFiles = new Set(['brand.css','index.html', 'styles.css', 'script.js', 'assets/portrait.png', 'assets/business-card.png', 'assets/services-poster.png', 'assets/favicon.svg', 'assets/social-linkedin.png', 'assets/social-github.png', 'assets/social-medium.png', 'assets/social-youtube.png']);
+for (const file of ['index.html','lab.css','shared.js','effects.js','references.html','references.json','references.md',
+  'product/index.html','product/product.css','product/product.js','poster/index.html','poster/editor.js','poster/artwork.mjs',
+  'assets/lab-mark.svg','assets/headphones.svg','assets/series-poster.svg','assets/series-poster.png',
+  ...['paper','orb','glass','goo','magnet','ink','trace'].map(id=>`effects/${id}/index.html`)]) publicFiles.add('demos/motion-lab/'+file);
 for (const file of await readdir(path.join(root, 'assets/home-images'))) {
   if (/^[a-z0-9-]+-\d+\.webp$/.test(file)) publicFiles.add(`assets/home-images/${file}`);
 }
