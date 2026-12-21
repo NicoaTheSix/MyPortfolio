@@ -1,0 +1,12 @@
+# 四款遊戲像素改版工具
+
+工作目錄絕對路徑：C:/Users/nick5/Documents/ChatGPT/Portfolio 網站設置/.preview/games-pixel-refresh/。來源基準：1b9b513dce812e3657c384e2f18be223e7561ab1。
+
+`node games/tools/prepare-pixel-refresh.mjs` 先列出輸入／輸出絕對路徑，四階段補上各款模式與恢復操作、共用原創像素角色及快取版本。只操作games與serve.mjs必要預覽白名單。以精確來源斷言避免套到未知版本；可重跑已完成的同一批修改。
+
+原規則保留預設API挑戰模式以維持既有回放；實際頁面選單預設cozy輕鬆玩法。新測試需驗證真實頁面預設選項及cozy規則，不能僅跑原挑戰測試。
+
+本批以DOM與Canvas2D技法改善原有遊戲，不導入新引擎或外部素材；美術決策見games/PIXEL-DECISIONS.md。沒有登入、追蹤、付費或成績上傳。
+
+
+新增cozy-check.mjs：列出絕對輸入及可選輸出JSON路徑，五階段依序測補件加時／結算、乘法門重試、行李三關教練與防撞、16張搬家圖與連續復原、實際HTML預設模式。用法：node games/tools/cozy-check.mjs [報告絕對路徑]。報告只放本機.preview/games-pixel-evidence，不發布驗收截圖或紀錄。

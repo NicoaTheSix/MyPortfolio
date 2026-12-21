@@ -20,3 +20,11 @@
 node games/pixel-movers/hint-check.mjs --report <JSON絕對路徑> 或check.mjs皆先列絕對輸入輸出，再逐階段驗五位輪替／容量／復原，16題逐提示通關、320次預演與實際格序一致、真正接力事件、dead／unknown、歷史三泊位時序警告，圖庫不變與10000種子。完整回放和測試例只留本機報告，不在遊戲顯示解法。
 
 check.mjs另可傳公開遊戲URL，核對所有核心模組、16 JPEG內容及MIME、中英入口、其他3款200與Motion Lab404。serve.mjs預覽白名單加入preview.js。另須以實際瀏覽器測320×568、390×844、桌機，同畫面幾何、預演／出發、第五位、接力、復原／重試、對話框、提示與結算；手機viewport不是實機。正式版本使用者驗收前維持v1.39。
+
+## 2026-12-21 可愛像素與輕鬆玩法
+
+本批工作目錄：C:\Users\nick5\Documents\ChatGPT\Portfolio 網站設置\.preview\games-pixel-refresh/games/pixel-movers。輸入：同目錄index.html、game.js、rules.js與原有美術；輸出：同路徑程式及瀏覽器記憶體畫面，無個人資料輸出。
+
+預設輕鬆模式：搬運每180ms一步，10次連續復原。原味模式維持100ms和1次復原。關卡視窗可切換模式並重開當組十關。五泊位、三列、16張既有題庫及種子不變。提示與預演使用獨立history，不能耗掉玩家復原；提示只給下一列，仍先預演再確認出發。
+
+執行流程：原入口載入共用pixel-party.css／pixel-party.js → 選擇預設輕鬆或原味挑戰 → 原生按鈕操作 → 失誤可用恢復機制 → 結算／重玩。各程式console先列絕對來源URL與輸出位置，分階段回報載入。規則測試另執行 node games/tools/cozy-check.mjs，搭配各遊戲原check.mjs；實際瀏覽器與HTTP驗證另記，不將模擬回放當成實機測試。

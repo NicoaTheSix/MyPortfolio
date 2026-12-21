@@ -1,5 +1,5 @@
-import {dispatch,step,jobs} from './rules.js?v=screen1';
-const copy=g=>({...g,pixels:[...g.pixels],queues:g.queues.map(q=>q.map(t=>({...t}))),slots:g.slots.map(s=>s?{...s}:null),before:null});
+import {dispatch,step,jobs} from './rules.js?v=pixel1';
+const copy=g=>({...g,pixels:[...g.pixels],queues:g.queues.map(q=>q.map(t=>({...t}))),slots:g.slots.map(s=>s?{...s}:null),before:null,history:[]});
 // Predict the actual deterministic transfers if no additional team is dispatched.
 export function previewDispatch(g,column){
  const next=copy(g),result=dispatch(next,column);

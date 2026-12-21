@@ -33,7 +33,7 @@ export function checkGame(){
  const warning=solveHint(timing);assert.equal(warning.status,'timing');assert(!('column' in warning));
  console.log('[4/6] Original image/queue/seed files unchanged; 10000 unique reproducible draws.');
  const registry=JSON.parse(fs.readFileSync(path.join(dir,'image-sources.json'),'utf8'));assert.equal(BANK.length,16);assert.equal(registry.works.length,16);let imageBytes=0;
- for(const file of ['bank.js','sets.js','levels.js','image-sources.json']){const old=execFileSync('git',['show','19a84af:games/pixel-movers/'+file],{cwd:path.resolve(dir,'../..'),maxBuffer:3000000});assert.equal(hash(fs.readFileSync(path.join(dir,file))),hash(old));}
+ for(const file of ['bank.js','sets.js','levels.js','image-sources.json']){const old=execFileSync('git',['show','19a84af:games/pixel-movers/'+file],{cwd:path.resolve(dir,'../..'),maxBuffer:3000000});assert.equal(fs.readFileSync(path.join(dir,file),'utf8').replaceAll('\r\n','\n'),old.toString().replaceAll('\r\n','\n'),file+' unchanged text across Windows checkout');}
  for(const d of BANK){const img=fs.readFileSync(path.join(dir,d.source.thumbnail));assert.equal(hash(img),d.source.sha256);imageBytes+=img.length;assert.equal(d.source.imageRights,'CC0 Public Domain Designation');for(const color of 'ABCD')assert.equal(d.pixels.filter(c=>c===color).length,d.queues.flat().filter(t=>t.color===color).reduce((n,t)=>n+t.total,0));}
  const seen=new Set();for(let seed=0;seed<10000;seed++){const a=selectSet(seed).map(d=>d.id),b=selectSet(seed).map(d=>d.id);assert.equal(new Set(a).size,10);assert.deepEqual(a,b);assert(!seen.has(a.join()));seen.add(a.join());}
  console.log('[5/6] Preview flooding, no input mutation while moving/full and selector validation.');

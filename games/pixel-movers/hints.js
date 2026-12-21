@@ -1,6 +1,6 @@
-import {dispatch,step,state} from './rules.js?v=screen1';
+import {dispatch,step,state} from './rules.js?v=pixel1';
 // Search only disposable copies. The game rules and the player's undo are untouched.
-const copy=g=>({...g,pixels:[...g.pixels],queues:g.queues.map(q=>q.map(t=>({...t}))),slots:g.slots.map(s=>s?{...s}:null),before:null});
+const copy=g=>({...g,pixels:[...g.pixels],queues:g.queues.map(q=>q.map(t=>({...t}))),slots:g.slots.map(s=>s?{...s}:null),before:null,history:[]});
 const key=g=>g.pixels.map(c=>c||'.').join('')+'|'+g.queues.map(q=>q.length).join(',')+'|'+g.slots.map(s=>s?s.color+':'+s.left+':'+s.entry:'-').join(',')+'|'+g.cursor;
 export function hintSnapshot(g){return copy(g);}
 export function hintFingerprint(g){return g.level+'|'+key(g)+'|'+g.moves+'|'+g.undoLeft;}

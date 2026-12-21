@@ -21,3 +21,12 @@
 根目錄 `node games/clockout-gates/check.mjs`，先列出六個絕對輸入與輸出，再檢查不同路線、負擔對事件難度的影響、卡片翻盤、甩件、失敗、燈號單次計分、遲到觸控、暫停和重玩。加 `--url https://nicoathesix.github.io/MyPortfolio/games/clockout-gates/` 比對六個公開檔案HTTP內容及JS MIME，確認舊遊戲200、Motion Lab404。只輸出終端，不寫報告。
 
 瀏覽器需以真實時間完整走兩條不同路線，實際操作翻盤、重玩、暫停、左右滑動及320×568、390×844。規則模擬不是實際遊玩；滑鼠拖曳不是實機手指。真實驗證項目另存本機交付清單，不宣稱真人玩家測試或實機已測。只更新本款遊戲及雙語首頁該遊戲卡的描述，不改《下班補件地獄》或恢復Motion Lab。測後依指示更新原網址；正式版號依協作規範維持v1.39，快照與驗收分開記錄。
+
+
+## 2026-12-21 可愛像素與輕鬆玩法
+
+本批工作目錄：C:\Users\nick5\Documents\ChatGPT\Portfolio 網站設置\.preview\games-pixel-refresh/games/clockout-gates。輸入：同目錄index.html、game.js、rules.js與原有美術；輸出：同路徑程式及瀏覽器記憶體畫面，無個人資料輸出。
+
+預設1.4倍可操作時間（全程72.8秒），3次本幕重試。checkpoint保存已進幕的狀態，復原時不再重複領取入幕獎勵。暫停時不可重試，原52秒挑戰保留。
+
+執行流程：原入口載入共用pixel-party.css／pixel-party.js → 選擇預設輕鬆或原味挑戰 → 原生按鈕操作 → 失誤可用恢復機制 → 結算／重玩。各程式console先列絕對來源URL與輸出位置，分階段回報載入。規則測試另執行 node games/tools/cozy-check.mjs，搭配各遊戲原check.mjs；實際瀏覽器與HTTP驗證另記，不將模擬回放當成實機測試。

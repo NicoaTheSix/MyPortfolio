@@ -1,7 +1,8 @@
 export const DURATION=15000;
 export function nextTarget(current,rng=Math.random){return (current+1+Math.floor(Math.max(0,Math.min(.999999,rng()))*5))%6;}
-export function createRound(now,rng=Math.random){return {status:'active',deadline:now+DURATION,remaining:DURATION,target:Math.floor(Math.max(0,Math.min(.999999,rng()))*6),score:0,hits:0,misses:0};}
-export function tick(round,now){if(round.status==='active'){round.remaining=Math.max(0,round.deadline-now);if(!round.remaining)round.status='ended';}return round;}
+export function createRound(now,rng=Math.random,mode='challenge'){const duration=mode==='cozy'?45000:DURATION;return {status:'active',mode,duration,deadline:now+duration,remaining:duration,coffeeUsed:false,target:Math.floor(Math.max(0,Math.min(.999999,rng()))*6),score:0,hits:0,misses:0};}
+export function coffeeBreak(round,now){tick(round,now);if(round.status!=='active'||round.mode!=='cozy'||round.coffeeUsed)return false;round.coffeeUsed=true;round.deadline+=8000;round.remaining+=8000;return true;}
+export function tick(round,now){if(round.status==='active'){round.remaining=Math.max(0,round.deadline-now);if(!round.remaining){round.status='ended';round.success=round.hits>=12;}}return round;}
 export function stamp(round,slot,now,rng=Math.random){tick(round,now);if(round.status!=='active')return {type:'inactive',points:0};if(slot!==round.target){round.misses++;return {type:'miss',points:0};}round.hits++;const points=round.hits%5===0?3:1;round.score+=points;round.target=nextTarget(round.target,rng);return {type:'hit',points};}
 export function pauseRound(round,now){tick(round,now);if(round.status==='active')round.status='paused';return round;}
 export function resumeRound(round,now){if(round.status==='paused'){round.deadline=now+round.remaining;round.status='active';}return round;}

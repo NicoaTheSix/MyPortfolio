@@ -30,14 +30,16 @@ function enter(r){r.choice=null;r.progress=0;r.correct=0;r.completed=false;r.bea
   if(step.id==='exit')r.wasOverloaded=!withinLimits(r);
   const intro=step.kind==='gate'?'先看預估，四秒內都能改選。':step.kind==='rhythm'?'看燈號：紅燈按左等，綠燈按右衝。每盞只算第一次。':step.kind==='exit'?'超載就按左翻盤／甩件，過關後按右進電梯！':step.kind==='choice'?'這次是取捨，會改變後面的難度或機會。':'照大箭頭操作！點按和滑動都可以。';
   notify(r,(r.stepWarning?r.stepWarning+' ':'')+intro,r.stepWarning?'bad':'info');r.stepWarning='';
+  r.checkpoint=structuredClone({...r,checkpoint:null});
 }
-export function createRun(now){const r={status:'active',deadline:now+DURATION,remaining:DURATION,elapsed:0,step:0,choice:null,tasks:4,meeting:10,heat:0,heavy:false,ally:false,bribe:false,card:false,cardUsed:false,badges:0,rescue:0,progress:0,correct:0,completed:false,beat:0,answered:false,lastInput:-Infinity,skillHits:0,misses:0,combo:0,bestCombo:0,rhythmHits:0,flipUsed:false,jettison:0,wasOverloaded:false,history:[],notice:'',noticeId:0,tone:'info',success:false,ending:null};enter(r);return r;}
+export function createRun(now,mode='challenge'){const pace=mode==='cozy'?1.4:1;const r={status:'active',mode,pace,retriesLeft:mode==='cozy'?3:0,deadline:now+DURATION*pace,remaining:DURATION,elapsed:0,step:0,choice:null,tasks:4,meeting:10,heat:0,heavy:false,ally:false,bribe:false,card:false,cardUsed:false,badges:0,rescue:0,progress:0,correct:0,completed:false,beat:0,answered:false,lastInput:-Infinity,skillHits:0,misses:0,combo:0,bestCombo:0,rhythmHits:0,flipUsed:false,jettison:0,wasOverloaded:false,history:[],notice:'',noticeId:0,tone:'info',success:false,ending:null};enter(r);return r;}
+export function retryScene(r,now){if(!r.checkpoint||r.retriesLeft<=0||r.success||!['active','ended'].includes(r.status))return false;const left=r.retriesLeft-1,checkpoint=structuredClone(r.checkpoint);Object.assign(r,checkpoint);r.retriesLeft=left;r.status='active';r.success=false;r.ending=null;r.elapsed=STEPS[r.step].start;r.remaining=DURATION-r.elapsed;r.deadline=now+r.remaining*r.pace;r.checkpoint=structuredClone({...r,checkpoint:null});notify(r,`這一幕重新來！前面進度保留，還有${left}次重試。`,'good');return true;}
 function missBeat(r){if(!r.answered){r.misses++;r.combo=0;notify(r,'錯過這盞燈！不用等結算，下一盞還能追回來。','bad');}}
 function close(r){const step=STEPS[r.step];if(step.kind==='gate'){if(r.choice){GATES[r.step][r.choice].apply(r);r.history.push(`${r.step+1}門：${r.choice==='left'?'左':'右'}`);}else{r.tasks+=2;r.meeting+=10;r.misses++;r.stepWarning='剛才沒選門，+2件、10分！';r.history.push(`${r.step+1}門：被主管攔到`);}}
   else if(step.kind==='rhythm'){const count=step.id==='fake'?2:4;while(r.beat<count){missBeat(r);r.beat++;r.answered=false;}}
   else if(!r.completed){r.misses++;if(step.kind==='catch'){const missing=required(r)-r.progress;r.tasks+=missing;r.stepWarning=`上一幕漏了${missing}次，+${missing}件！`;}else if(step.kind==='dodge'){r.tasks+=2;r.meeting+=5;r.stepWarning='上一幕沒閃完，+2件、5分！';}else{r.meeting+=10;r.stepWarning='沒決定，被主管塞了10分會議！';}}
 }
-export function tick(r,now){if(r.status!=='active')return r;r.remaining=Math.max(0,r.deadline-now);r.elapsed=DURATION-r.remaining;
+export function tick(r,now){if(r.status!=='active')return r;r.remaining=Math.max(0,(r.deadline-now)/(r.pace||1));r.elapsed=DURATION-r.remaining;
   while(r.step<11&&r.elapsed>=STEPS[r.step].end){close(r);r.step++;enter(r);}
   const step=STEPS[r.step];if(step.kind==='rhythm'){const next=Math.min((step.id==='fake'?2:4)-1,Math.floor((r.elapsed-step.start)/2000));while(r.beat<next){missBeat(r);r.beat++;r.answered=false;notify(r,cue(r)==='left'?'紅燈！先等，按左。':'綠燈！現在衝，按右。');}}
   if(!r.remaining)endRun(r,false);return r;}
@@ -69,7 +71,7 @@ function endRun(r,success){r.status='ended';r.success=success;
   r.ending=success?(r.cardUsed&&r.flipUsed?['門禁卡傳說','卡不是你的，但下班是你的。主管正在找他的卡。']:r.flipUsed||r.jettison?['極限甩鍋王','在電梯前把工作物理轉移。你和行李都自由了。']:r.badges===3&&r.rhythmHits>=4?['準點下班幻獸','三張下班證明，六道主管的凝視。你全躲掉了。']:r.bribe?['咖啡外交官','一杯冷咖啡，換回熱騰騰的自由。']:['普通但自由的人','沒有奇蹟，只有你真的按下了進電梯。']):withinLimits(r)?['全公司電梯門僮','行李明明合格，你卻忘了按右進門。下次別幫主管按住門。']:['電梯指定留守員',`還有${r.tasks}件待辦、${r.meeting}分會議。下次留張卡，或用左鍵緊急甩件。`];
   notify(r,success?'下班成功！':'下班申請被退回。',success?'good':'bad');}
 export function pause(r,now){tick(r,now);if(r.status==='active')r.status='paused';return r;}
-export function resume(r,now){if(r.status==='paused'){r.deadline=now+r.remaining;r.status='active';}return r;}
+export function resume(r,now){if(r.status==='paused'){r.deadline=now+r.remaining*(r.pace||1);r.status='active';}return r;}
 export function view(r){const s=STEPS[r.step],goal=required(r),target=cue(r),base={title:s.title,kind:s.kind,id:s.id,prompt:'',left:'',right:'',leftNote:'',rightNote:'',target,locked:false};
   if(s.kind==='gate'){for(const lane of ['left','right']){const p=preview(r,lane);base[lane]=GATES[r.step][lane].title;base[lane+'Note']=`${p.tasks}件 / ${p.meeting}分 · ${GATES[r.step][lane].note}`;}base.prompt='四秒內改選都可以，選擇會影響後面的事件。';}
   else if(s.kind==='choice'){base.locked=r.completed;if(s.id==='coffee'){base.left='請主管喝咖啡';base.leftNote='會議−15分，文件雨少閃一次';base.right='假裝講電話';base.rightNote='待辦−2件，但會議+10分';}else{base.left=r.ally?'跟同事走秘道':'鑽進冷氣維修口';base.leftNote=r.ally?'少4件、10分，現在減負擔':'少1件、10分，現在減負擔';base.right='保留通行卡';base.rightNote='電梯段主動刷卡：翻盤條+2';}base.prompt=r.completed?'選定了！主管正在消化你的決定。':'現在減負擔，還是留下後面的機會？';}

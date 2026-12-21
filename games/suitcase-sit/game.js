@@ -1,11 +1,16 @@
 import {LEVELS,definition} from './levels.js?v=1';
-import {createGame,act,attempt,reset,occupants,packed,itemStatus,itemHeight,placementIssue} from './rules.js?v=1';
-import {preview,draw} from './art.js?v=1';
+import {createGame,act,attempt,reset,occupants,packed,itemStatus,itemHeight,placementIssue} from './rules.js?v=pixel1';
+import {preview,draw} from './art.js?v=pixel1';
+import {packingHint} from './coach.js?v=pixel1';
 const $=s=>document.querySelector(s),root=$('#game'),board=$('#board'),scene=$('#scene'),tray=$('#tray'),dialog=$('#win');
-const games=LEVELS.map((_,i)=>createGame(i));let level=0,g=games[0],selected=null,issues=[],pointer=null,ghost=null,suppress=0,fxTimer;
+const games=LEVELS.map((_,i)=>createGame(i,'cozy'));let level=0,g=games[0],selected=null,issues=[],pointer=null,ghost=null,suppress=0,fxTimer;
+$('#difficulty').addEventListener('change',e=>{for(const item of games)item.mode=e.target.value;guide=null;render();});
 const tell=message=>{$('#feedback').textContent=message;};
-function redraw(){draw(scene,g,selected,issues,ghost);}
+function redraw(){draw(scene,g,selected,issues,ghost);for(const cell of board.querySelectorAll('[data-cell]'))cell.classList.toggle('pixel-coach-cell',guide?.command?.type==='place'&&Number(cell.dataset.cell)===guide.command.y*6+guide.command.x);}
+let guide=null;
 function render(){
+ $('#coach').hidden=g.mode!=='cozy';$('#coach-apply').disabled=g.mode!=='cozy';
+ if(guide?.command?.type==='place')$('#coach-text').textContent=guide.message;
  $('#chapters').innerHTML=LEVELS.map((d,i)=>`<button data-level="${i}" aria-current="${i===level}">${games[i].won?'✓ ':''}${i+1} ${['兩天一夜','阿嬤的電鍋','鵝也要去'][i]}</button>`).join('');
  $('#heading').textContent=LEVELS[level].title;$('#subtitle').textContent=LEVELS[level].subtitle;$('#hint').textContent=LEVELS[level].hint;
  const defs=LEVELS[level].items;$('#count').textContent=`帶齊 ${defs.filter(d=>packed(g,d.id)).length} / ${defs.length}`;
@@ -17,17 +22,17 @@ function render(){
  $('#nest').hidden=!d?.fits;$('#nest').textContent=d?.fits?'收進'+definition(level,d.fits).name:'';$('#pot').hidden=selected!=='pot';$('#pot').textContent=g.potOpen?'扣回鍋蓋':'打開電鍋';
  $('#issues').innerHTML=issues.map(i=>`<button data-issue="${i.id}">${i.message} ↗</button>`).join('');redraw();
 }
-function doAct(command){const result=act(g,command);issues=[];tell(result.message);render();return result;}
+function doAct(command){guide=null;$('#coach-text').textContent='擺法更新了，按「看下一步」重新確認。';const result=act(g,command);issues=[];tell(result.message);render();return result;}
 function select(id){selected=id;issues=[];tell(`${definition(level,id).name}已選取。點格放置；再點物品或按旋轉鍵可旋轉。`);render();}
 function effect(name){clearTimeout(fxTimer);$('.case-shell').classList.remove('shut','kick','bump');void board.offsetWidth;$('.case-shell').classList.add(name);fxTimer=setTimeout(()=>$('.case-shell').classList.remove(name),650);}
 function closeCase(mode){const result=attempt(g,mode);issues=result.issues;tell(result.message);render();effect(result.ok?'shut':result.kick?'kick':'bump');if(result.ok){$('#win-title').textContent=['一晚，帶了一個家。','阿嬤批准你出門。','鵝表示：這才像話。'][level];$('#win-copy').textContent=result.message;$('#next').textContent=level<2?'下一箱 →':'回到第一箱';dialog.showModal();}}
-function changeLevel(n){dialog.close();level=n;g=games[n];selected=null;issues=[];tell(LEVELS[n].hint);render();window.scrollTo({top:0,behavior:'instant'});}
-function resetCurrent(){dialog.close();reset(g);selected=null;issues=[];tell('這一箱重新開始，其他關的擺法保留。');render();}
+function changeLevel(n){dialog.close();guide=null;level=n;g=games[n];selected=null;issues=[];tell(LEVELS[n].hint);render();window.scrollTo({top:0,behavior:'instant'});}
+function resetCurrent(){dialog.close();guide=null;reset(g);selected=null;issues=[];tell('這一箱重新開始，其他關的擺法保留。');render();}
 root.addEventListener('click',e=>{if(performance.now()<suppress){e.preventDefault();return;}const b=e.target.closest('button');if(!b)return;
  if(b.dataset.level!==undefined){changeLevel(Number(b.dataset.level));return;}if(b.dataset.issue){select(b.dataset.issue);return;}
  if(b.dataset.item){if(selected===b.dataset.item)doAct({type:'rotate',id:selected});else select(b.dataset.item);return;}
  if(b.dataset.cell!==undefined){const n=Number(b.dataset.cell),x=n%6,y=Math.floor(n/6),hit=occupants(g).get(x+','+y);if(selected&&hit!==selected)doAct({type:'place',id:selected,x,y});else if(hit){if(selected===hit)doAct({type:'rotate',id:hit});else select(hit);}else tell('先從待打包清單選一件物品。');return;}
- switch(b.id){case'rotate':doAct({type:'rotate',id:selected});break;case'stow':doAct({type:'stow',id:selected});break;case'nest':doAct({type:'nest',id:selected});break;case'pot':doAct({type:'pot'});break;case'undo':doAct({type:'undo'});break;case'close':closeCase('gentle');break;case'press':closeCase('press');break;case'reset':case'replay':resetCurrent();break;case'next':changeLevel((level+1)%3);break;case'adjust':dialog.close();break;}
+ switch(b.id){case'coach-hint':guide=packingHint(g);$('#coach-text').textContent=guide.message;render();break;case'coach-apply':{const h=packingHint(g);if(h.command.type==='close')closeCase('gentle');else{if(h.command.id)selected=h.command.id;doAct(h.command);guide=packingHint(g);$('#coach-text').textContent=guide.message;render();}break;}case'rotate':doAct({type:'rotate',id:selected});break;case'stow':doAct({type:'stow',id:selected});break;case'nest':doAct({type:'nest',id:selected});break;case'pot':doAct({type:'pot'});break;case'undo':doAct({type:'undo'});break;case'close':closeCase('gentle');break;case'press':closeCase('press');break;case'reset':case'replay':resetCurrent();break;case'next':changeLevel((level+1)%3);break;case'adjust':dialog.close();break;}
 });
 function location(e){const r=board.getBoundingClientRect();return {x:Math.floor((e.clientX-r.left)/(r.width/6)),y:Math.floor((e.clientY-r.top)/(r.height/4)),inBox:e.clientX>=r.left&&e.clientX<r.right&&e.clientY>=r.top&&e.clientY<r.bottom};}
 root.addEventListener('pointerdown',e=>{if(e.button!==0)return;const item=e.target.closest('[data-item]'),cell=e.target.closest('[data-cell]');let id=item?.dataset.item,offset={x:0,y:0};if(cell){const n=Number(cell.dataset.cell);id=occupants(g).get(n%6+','+Math.floor(n/6));if(id)offset={x:n%6-g.items[id].pose.x,y:Math.floor(n/6)-g.items[id].pose.y};}if(id)pointer={id,pointerId:e.pointerId,x:e.clientX,y:e.clientY,offset,drag:false};});

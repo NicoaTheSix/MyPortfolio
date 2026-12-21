@@ -1,5 +1,5 @@
-import {DURATION,createRound,tick,stamp,pauseRound,resumeRound,rank} from './rules.js';
-console.info('[0/3] Input URLs:',location.href,import.meta.url,new URL('./rules.js',import.meta.url).href);
+import {DURATION,createRound,tick,stamp,pauseRound,resumeRound,rank,coffeeBreak} from './rules.js?v=pixel1';
+console.info('[0/3] Input URLs:',location.href,import.meta.url,new URL('./rules.js?v=pixel1',import.meta.url).href);
 console.info('[0/3] Output:',location.href,'in-memory game only; no files, storage or network transmission.');
 const $=selector=>document.querySelector(selector),game=$('[data-game]');
 const slots=[...document.querySelectorAll('[data-slot]')],feedback=$('[data-feedback]'),time=$('[data-time]'),score=$('[data-score]'),hits=$('[data-hits]'),progress=$('[data-progress]');
@@ -16,6 +16,7 @@ soundButton.addEventListener('click',()=>{sound=!sound;soundButton.setAttribute(
 function draw(){
   if(!round)return;
   const state=round.status;game.dataset.state=state;game.dataset.urgent=String(round.remaining<=5000&&state==='active');
+  progress.max=round.duration+(round.coffeeUsed?8000:0);$('[data-coffee]').disabled=state!=='active'||round.mode!=='cozy'||round.coffeeUsed;$('[data-goal]').textContent=round.hits>=12?'下班資格達成！剩餘時間挑戰更多金章。':`下班小目標 ${Math.min(12,round.hits)} / 12 章`;
   time.value=(round.remaining/1000).toFixed(1);score.value=round.score;hits.value=round.hits;progress.value=round.remaining;
   pauseButton.disabled=state!=='active';welcome.hidden=true;paused.hidden=state!=='paused';result.hidden=state!=='ended';
   const gold=(round.hits+1)%5===0;
@@ -24,12 +25,12 @@ function draw(){
     renderedTarget=round.target;renderedGold=gold;
   }
   if(state==='ended'&&shownStatus!=='ended'){
-    clearInterval(clock);const [title,verdict]=rank(round.score);$('[data-rank]').textContent=title;$('[data-verdict]').textContent=verdict;$('[data-result-score]').textContent=round.score;$('[data-result-hits]').textContent=round.hits+'次';$('[data-result-misses]').textContent=round.misses+'次';feedback.textContent='本局結束。下班申請：已收件，尚未核准。';beep('end');$('[data-replay]').focus({preventScroll:true});
+    clearInterval(clock);const [title,verdict]=rank(round.score);$('[data-rank]').textContent=round.mode==='cozy'?(round.success?'今天準時下班！':'再練一局就好'):title;$('[data-verdict]').textContent=round.mode==='cozy'?(round.success?'12章小目標完成。廢務蛙幫你打卡了。':'沒關係，錯按不扣分。下次找發亮的下班窗口。'):verdict;$('[data-result-score]').textContent=round.score;$('[data-result-hits]').textContent=round.hits+'次';$('[data-result-misses]').textContent=round.misses+'次';feedback.textContent=round.success?'本局結束：下班資格達成！':'本局結束，再試一次也沒關係。';beep('end');$('[data-replay]').focus({preventScroll:true});
   }
   shownStatus=state;
 }
 function runClock(){clearInterval(clock);clock=setInterval(()=>{tick(round,performance.now());draw();},60);}
-function start(){clearInterval(clock);round=createRound(performance.now());shownStatus='ready';renderedTarget=-1;feedback.textContent='受理中！專戳「下班」，別被主管拐走。';draw();runClock();beep('hit');}
+function start(){clearInterval(clock);round=createRound(performance.now(),Math.random,$('[data-difficulty]').value);shownStatus='ready';renderedTarget=-1;feedback.textContent='受理中！慢慢找「下班」，蓋滿12章就拿到下班資格。';draw();runClock();beep('hit');}
 function pause(){if(!round||round.status!=='active')return;pauseRound(round,performance.now());clearInterval(clock);draw();if(round.status==='paused')feedback.textContent='計時已暫停。你的下班權益暫時安全。';}
 function resume(){if(!round||round.status!=='paused')return;resumeRound(round,performance.now());draw();runClock();feedback.textContent='歡迎回來。主管還沒走。';}
 slots.forEach((button,index)=>button.addEventListener('click',()=>{
@@ -39,8 +40,9 @@ slots.forEach((button,index)=>button.addEventListener('click',()=>{
   draw();
 }));
 $('[data-start]').addEventListener('click',start);$('[data-replay]').addEventListener('click',start);pauseButton.addEventListener('click',pause);$('[data-resume]').addEventListener('click',resume);
+$('[data-coffee]').addEventListener('click',()=>{if(round&&coffeeBreak(round,performance.now())){feedback.textContent='咖啡續杯！加8秒，分數和窗口全部保留。';draw();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 window.addEventListener('pagehide',()=>{pause();clearInterval(clock);audio?.suspend().catch(()=>{});});
-console.info('[1/3] Six native touch buttons and monotonic 15-second round ready.');
+console.info('[1/3] Six native touch buttons and 45-second cozy / original 15-second round ready.');
 console.info('[2/3] Pause, replay, optional synthesized sound and reduced motion ready.');
 console.info('[3/3] Original game ready; no login, tracking, storage or third-party requests.');

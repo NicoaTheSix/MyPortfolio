@@ -22,3 +22,12 @@
 從專案根目錄執行 `node games/suitcase-sit/check.mjs`，程式先列絕對輸入／輸出位置，再顯示四階段進度。測三關可重複解、碰撞與旋轉、失敗保留、收納、電鍋及鍋蓋、蛋破損撤銷、鵝踹開重試、重置。傳入完整遊戲 URL 可另核對七個公開檔案逐字內容、JS MIME、中英入口、兩款既有遊戲以及 Motion Lab 404。
 
 從專案根目錄執行 `node serve.mjs`，依終端顯示的絕對輸入目錄與 URL 開啟本機入口。瀏覽器須另測 320×568、390×844 與桌機；規則測試不替代觸控／瀏覽器驗證。公開部署使用既有 GitHub Pages main 根目錄，僅發布核對過的本批檔案。未經使用者驗收不升正式版。
+
+
+## 2026-12-21 可愛像素與輕鬆玩法
+
+本批工作目錄：C:\Users\nick5\Documents\ChatGPT\Portfolio 網站設置\.preview\games-pixel-refresh/games/suitcase-sit。輸入：同目錄index.html、game.js、rules.js與原有美術；輸出：同路徑程式及瀏覽器記憶體畫面，無個人資料輸出。
+
+預設輕鬆教練：coach.js依當前擺法只回傳下一步，可選擇按一次協助一個動作。保留三關、旋轉、容器、壓縮及鵝。3次防撞保護也包含在復原狀態。art.js以24px離屏原創圖形做整數倍率放大，不載入第三方素材。
+
+執行流程：原入口載入共用pixel-party.css／pixel-party.js → 選擇預設輕鬆或原味挑戰 → 原生按鈕操作 → 失誤可用恢復機制 → 結算／重玩。各程式console先列絕對來源URL與輸出位置，分階段回報載入。規則測試另執行 node games/tools/cozy-check.mjs，搭配各遊戲原check.mjs；實際瀏覽器與HTTP驗證另記，不將模擬回放當成實機測試。

@@ -1,7 +1,7 @@
 import {WIDTH,HEIGHT,DEPTH,LEVELS,definition,shape} from './levels.js?v=1';
 const copy=x=>JSON.parse(JSON.stringify(x));
-function core(g){return copy({level:g.level,items:g.items,potOpen:g.potOpen,won:g.won,kicks:g.kicks});}
-export function createGame(level=0){return {level,items:Object.fromEntries(LEVELS[level].items.map(d=>[d.id,{turn:0,pose:null,inside:d.id==='lid'?'lid':null,compressed:false,broken:false}])),potOpen:false,won:false,kicks:0,history:[]};}
+function core(g){return copy({level:g.level,mode:g.mode,guards:g.guards,items:g.items,potOpen:g.potOpen,won:g.won,kicks:g.kicks});}
+export function createGame(level=0,mode='challenge'){return {level,mode,guards:mode==='cozy'?3:0,items:Object.fromEntries(LEVELS[level].items.map(d=>[d.id,{turn:0,pose:null,inside:d.id==='lid'?'lid':null,compressed:false,broken:false}])),potOpen:false,won:false,kicks:0,history:[]};}
 export function cells(g,id,pose=g.items[id].pose,turn=g.items[id].turn){if(!pose)return [];return shape(definition(g.level,id),turn).map(([x,y])=>[x+pose.x,y+pose.y]);}
 export function packed(g,id){const i=g.items[id];if(!i)return false;if(i.inside==='lid')return !g.potOpen&&packed(g,'pot');if(i.inside)return packed(g,i.inside);return !!i.pose;}
 export function occupants(g,exclude=null){const out=new Map();for(const [id,i]of Object.entries(g.items)){if(id===exclude||i.inside||!i.pose)continue;for(const [x,y]of cells(g,id))out.set(x+','+y,id);}return out;}
@@ -23,8 +23,8 @@ export function act(g,command){const {type,id}=command;if(type==='undo'){const l
   if(type==='pot')return change(g,g.potOpen?'扣上鍋蓋':'打開電鍋',d=>{if(!d.items.pot)return {ok:false,message:'這關沒有電鍋。'};d.potOpen=!d.potOpen;d.items.lid.pose=null;d.items.lid.inside=d.potOpen?null:'lid';return {ok:true,message:d.potOpen?'電鍋變矮了！鍋蓋回到待打包區，別忘了帶。':'鍋蓋扣回去了，把手現在高出箱緣。鍋內小物仍保留。'};});
   if(type==='press')return change(g,'坐下硬壓',d=>{
     if(d.level===2&&packed(d,'goose')){d.kicks++;return {ok:true,kick:true,message:'鵝：我可以自己頂開！擺法沒變。玩具放旁邊，再輕闔。'};}
-    const flat=[],broken=[];for(const [key,i]of Object.entries(d.items)){if(!i.pose||i.inside)continue;const def=definition(d.level,key);if(def.soft&&!i.compressed){i.compressed=true;flat.push(def.name);}if(def.fragile&&!i.broken){i.broken=true;broken.push(def.name);}}
-    return {ok:true,message:broken.length?`喀！${broken.join('、')}壓壞了。按復原可救回。`:flat.length?flat.join('、')+'壓扁了！硬物不會跟著變小。':d.items.pot&&!d.potOpen?'電鍋：我不退讓。打開電鍋、把鍋蓋分開放。':'硬物不會縮小，換個擺法再試。'};
+    const flat=[],broken=[],protectedItems=[];for(const [key,i]of Object.entries(d.items)){if(!i.pose||i.inside)continue;const def=definition(d.level,key);if(def.soft&&!i.compressed){i.compressed=true;flat.push(def.name);}if(def.fragile&&!i.broken){if(d.mode==='cozy'&&d.guards>0){d.guards--;protectedItems.push(def.name);}else{i.broken=true;broken.push(def.name);}}}
+    return {ok:true,message:broken.length?`喀！${broken.join('、')}壓壞了。按復原可救回。`:protectedItems.length?`${flat.length?flat.join('、')+'壓扁了；':''}防撞墊保護了${protectedItems.join('、')}，還有${d.guards}次。`:flat.length?flat.join('、')+'壓扁了！硬物不會跟著變小。':d.items.pot&&!d.potOpen?'電鍋：我不退讓。打開電鍋、把鍋蓋分開放。':'硬物不會縮小，換個擺法再試。'};
   });
   return {ok:false,message:'沒有這個動作。'};
 }
@@ -35,5 +35,5 @@ export function attempt(g,mode='gentle'){let pressure=null;if(mode==='press'){pr
   const issues=problems(g);g.won=issues.length===0;if(g.won)return {ok:true,message:g.level===2?'牠抱著玩具縮頭了。通風安全箱輕闔成功！':'喀噠！指定物品都完好，箱子關上了。',issues:[]};
   const blocking=issues.filter(x=>x.type!=='missing'),missing=issues.filter(x=>x.type==='missing');const message=pressure?.message||(blocking.length?blocking.map(x=>x.message).join('；'):missing.length+'件還沒帶齊。先放進箱子或容器裡。');return {ok:false,message,issues};
 }
-export function reset(g){Object.assign(g,createGame(g.level));return g;}
+export function reset(g){Object.assign(g,createGame(g.level,g.mode));return g;}
 export function itemStatus(g,id){const i=g.items[id];if(i.broken)return '壓壞・可復原';if(i.inside==='lid')return '扣在電鍋上';if(i.inside)return '在'+definition(g.level,i.inside).name+'裡';if(i.pose)return '已放入';return '待打包';}
