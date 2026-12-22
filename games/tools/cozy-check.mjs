@@ -78,7 +78,7 @@ for(const d of BANK){
 console.log('[4/5] Movers: all16 cozy wins, ten sequential undos, original five slots, immutable hints and previews.');
 for(const slug of ['button-bureau','clockout-gates','suitcase-sit','pixel-movers']){
  const html=fs.readFileSync(root+slug+'/index.html','utf8');
- assert(/value="cozy" selected/.test(html),slug+' page default');assert(html.includes('../pixel-party.js?v=pixel1'));
+ assert(/value="cozy" selected/.test(html),slug+' page default');assert(html.includes('../pixel-party.js?v=art2'));
 }
 const results={passed:true,bureau:{cozySeconds:45,coffeeSeconds:8,goal:12},gates:{cozySeconds:72.8,retries:3,completeModes:2},suitcase:suitcaseRows,movers:moverRows,note:'Rule and static tests; browser and hardware checks recorded separately.'};
 if(report)fs.writeFileSync(report,JSON.stringify(results,null,2));

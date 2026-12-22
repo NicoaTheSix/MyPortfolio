@@ -1,6 +1,6 @@
 import {DURATION,STEPS,LIMITS,createRun,tick,act,view,cue,token,useCard,pause,resume,withinLimits,retryScene} from './rules.js?v=pixel1';
-import {makeScene} from './scene.js?v=pixel1';
-console.info('[0/3] Inputs:',location.href,import.meta.url,new URL('./rules.js?v=pixel1',import.meta.url).href,new URL('./scene.js?v=pixel1',import.meta.url).href);
+import {makeScene} from './scene.js?v=art2';
+console.info('[0/3] Inputs:',location.href,import.meta.url,new URL('./rules.js?v=pixel1',import.meta.url).href,new URL('./scene.js?v=art2',import.meta.url).href);
 console.info('[0/3] Output:',location.href,'original game graphics and in-memory state; no files, storage or transmission.');
 const $=s=>document.querySelector(s),root=$('[data-game]'),buttons=[...document.querySelectorAll('[data-lane]')];
 const scene=makeScene($('[data-scene]'));if(!scene){$('[data-scene]').hidden=true;$('[data-fallback]').hidden=false;}

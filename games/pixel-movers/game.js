@@ -4,6 +4,7 @@ import {selectSet,freshSeed} from './sets.js?v=extreme';
 import {createGame,exposed,jobs,state,dispatch,step,undo,waitingReason,reset} from './rules.js?v=pixel1';
 import {hintSnapshot,hintFingerprint} from './hints.js?v=pixel1';
 import {previewDispatch,relaySlots} from './preview.js?v=pixel1';
+import {truck,P} from '../arcade-art.js?v=art2';
 const $=s=>document.querySelector(s),directions={all:'全邊',N:'上↓',E:'右←',S:'下↑',W:'左→'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const label=c=>COLORS[c].name+COLORS[c].symbol;
@@ -42,7 +43,8 @@ function requestHint(){
  }catch{finish({status:'unknown'});}
 }
 
-function teamMarkup(t,column,back=false){return `<${back?'div':'button'} class="team ${back?'back ':''}color-${t.color}" ${back?'':`data-column="${column}" aria-pressed="${selectedColumn===column}" aria-label="預覽第${column+1}列${label(t.color)}隊，載量${t.total}，${directions[t.entry]}"`}><span class="symbol">${COLORS[t.color].symbol}</span><strong>${t.total}</strong><small>${directions[t.entry]}${back?'':'・點選預演'}</small></${back?'div':'button'}>`;}
+function paintTeamArt(root=document){for(const canvas of root.querySelectorAll('canvas.team-art')){const c=canvas.getContext('2d');if(c){c.clearRect(0,0,48,40);truck(c,0,4,{A:P.gold,B:P.pink,C:P.blue,D:P.green}[canvas.dataset.teamColor]);}}}
+function teamMarkup(t,column,back=false){return `<${back?'div':'button'} class="team ${back?'back ':''}color-${t.color}" ${back?'':`data-column="${column}" aria-pressed="${selectedColumn===column}" aria-label="預覽第${column+1}列${label(t.color)}隊，載量${t.total}，${directions[t.entry]}"`}><canvas class="team-art" data-team-color="${t.color}" width="48" height="40" aria-hidden="true"></canvas><span class="symbol">${COLORS[t.color].symbol}</span><strong>${t.total}</strong><small>${directions[t.entry]}${back?'':'・點選預演'}</small></${back?'div':'button'}>`;}
 function render(queues=true){
  const d=LEVELS[g.level],open=exposed(g,previewEntry),work=jobs(g),phase=state(g),total=d.pixels.filter(Boolean).length;
  if(queues){
@@ -50,6 +52,7 @@ function render(queues=true){
   d.palette.forEach((rgb,i)=>{const key='ABCD'[i];document.documentElement.style.setProperty('--'+['gold','pink','blue','green'][i],`rgb(${rgb.join(',')})`);document.documentElement.style.setProperty('--ink-'+key,rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722<120?'#fff9ea':'#172c2a');});
   $('#art-title').textContent=d.source.title;$('#artist').textContent=d.source.artist;$('#source-link').href=d.source.page;$('#original').src=d.source.thumbnail;$('#original').alt=d.source.title+'，CC0原作參考';$('#level-note').textContent='觀察取貨入口與後排，預演只說眼前結果。';
   $('#queues').innerHTML=g.queues.map((q,i)=>`<div class="queue">${q.length?teamMarkup(q[0],i):'<span class="queue-empty">出發完畢</span>'}<span class="queue-peek">第${i+1}列 · ${q.length>1?'後 '+q.slice(1,3).map(t=>label(t.color)+t.total+directions[t.entry]).join(' '):'後排空'}</span></div>`).join('');
+  paintTeamArt($('#queues'));
  }
  const p=Number.isInteger(selectedColumn)?previewDispatch(g,selectedColumn):null,orders=new Map(p?.pixels.map((pixel,i)=>[pixel,i+1])||[]);
  $('#game').dataset.phase=phase;$('#game').dataset.puzzle=d.id;$('#game').dataset.queued=g.queues.flat().length;$('#game').dataset.relay=relayTotal;$('#game').dataset.selectedColumn=selectedColumn??'';
@@ -74,7 +77,7 @@ function tick(){timer=null;const before=jobs(g),e=step(g);if(e){const opened=rel
 function retry(){clearHint();clearWork();closeDialogs();clearEffects();reset(g);announcedWin=false;$('#feedback').textContent='同圖、同隊列重來，復原已補回。';render();}
 function changeLevel(i){clearHint();clearWork();closeDialogs();clearEffects();selected=i;g=games[i];announcedWin=state(g)==='won';previewEntry='all';$('#feedback').textContent='先點隊伍看預演，再按出發。';render();if(state(g)==='moving')schedule();}
 function newGroup(seed){clearWork();closeDialogs();setSeed=Number(seed)>>>0;LEVELS.splice(0,LEVELS.length,...selectSet(setSeed));games=LEVELS.map((_,i)=>createGame(i,difficulty));wins.clear();$('#game').dataset.difficulty=difficulty;const url=new URL(location.href);url.searchParams.set('seed',String(setSeed));history.replaceState(null,'',url);$('#seed-link').href=url.href;$('#seed-link').textContent='組號 '+setSeed;$('#set-info').textContent='本地 '+BANK.length+' 題抽 10 題';$('#game').dataset.seed=String(setSeed);changeLevel(0);}
-function fullQueues(){const out=$('#full-queues');out.innerHTML=g.queues.map((q,i)=>`<div class="full-queue"><h3>第${i+1}列</h3>${q.length?q.map((t,n)=>teamMarkup(t,i,n>0)).join(''):'已出發完'}</div>`).join('');$('#queue-dialog').showModal();}
+function fullQueues(){const out=$('#full-queues');out.innerHTML=g.queues.map((q,i)=>`<div class="full-queue"><h3>第${i+1}列</h3>${q.length?q.map((t,n)=>teamMarkup(t,i,n>0)).join(''):'已出發完'}</div>`).join('');paintTeamArt(out);$('#queue-dialog').showModal();}
 $('#game').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.close){$('#'+b.dataset.close).close();return;}
  if(b.dataset.column!==undefined){clearHint();$('#queue-dialog').close();selectedColumn=Number(b.dataset.column);previewEntry=g.queues[selectedColumn][0]?.entry||'all';render(false);return;}

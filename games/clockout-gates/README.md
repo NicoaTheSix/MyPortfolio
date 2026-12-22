@@ -30,3 +30,8 @@
 預設1.4倍可操作時間（全程72.8秒），3次本幕重試。checkpoint保存已進幕的狀態，復原時不再重複領取入幕獎勵。暫停時不可重試，原52秒挑戰保留。
 
 執行流程：原入口載入共用pixel-party.css／pixel-party.js → 選擇預設輕鬆或原味挑戰 → 原生按鈕操作 → 失誤可用恢復機制 → 結算／重玩。各程式console先列絕對來源URL與輸出位置，分階段回報載入。規則測試另執行 node games/tools/cozy-check.mjs，搭配各遊戲原check.mjs；實際瀏覽器與HTTP驗證另記，不將模擬回放當成實機測試。
+
+
+## 2026-12-22 原創遊樂場美術
+
+本批絕對工作目錄：C:/Users/nick5/Documents/ChatGPT/Portfolio 網站設置/.preview/game-art-direction/games/clockout-gates。載入同目錄原狀態與../arcade-art.js、../arcade-skin.css、../pixel-party.js，輸出目前瀏覽器Canvas及HTML畫面，不存檔或傳送資料。共用材質、角色與減少動態流程見../README.md。原玩法、難度與規則保持不變，入口／美術模組採art2快取鍵；檢查程式先列絕對輸入與輸出，再逐階段驗證。手機、結算與公開驗證另記。

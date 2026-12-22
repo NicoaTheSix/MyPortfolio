@@ -37,3 +37,8 @@
 本批絕對輸入目錄：C:/Users/nick5/Documents/ChatGPT/Portfolio 網站設置/.preview/suitcase-difficulty-regression/games/suitcase-sit。輸入rules.js與levels.js；輸出同目錄程式及瀏覽器記憶體，不存個人資料。regression-check.mjs先列絕對來源，再分三階段驗證A（輕鬆放置→挑戰→復原）、B（挑戰重置→輕鬆→硬壓）、消耗／耗盡／切換不補充與三關返回模式；僅輸出終端結果。
 
 流程：先在公開入口重現並以node games/suitcase-sit/regression-check.mjs確認失敗 → 核對歷史快照與重置狀態 → 限此遊戲修正 → 重跑回歸與原三關完整解 → 瀏覽器手機及桌機驗證 → 核對Git diff範圍 → 依原授權部署並確認Pages與公開兩流程。復原只恢復行李與當時剩餘保護，不改目前難度；每次新關／重置保留3次供輕鬆使用，挑戰不消耗，切換難度不補充。
+
+
+## 2026-12-22 原創遊樂場美術
+
+本批絕對工作目錄：C:/Users/nick5/Documents/ChatGPT/Portfolio 網站設置/.preview/game-art-direction/games/suitcase-sit。載入同目錄原狀態與../arcade-art.js、../arcade-skin.css、../pixel-party.js，輸出目前瀏覽器Canvas及HTML畫面，不存檔或傳送資料。共用材質、角色與減少動態流程見../README.md。原玩法、難度與規則保持不變，入口／美術模組採art2快取鍵；檢查程式先列絕對輸入與輸出，再逐階段驗證。手機、結算與公開驗證另記。

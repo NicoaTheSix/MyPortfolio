@@ -1,6 +1,6 @@
 import {LEVELS,definition} from './levels.js?v=1';
 import {createGame,act,attempt,reset,occupants,packed,itemStatus,itemHeight,placementIssue} from './rules.js?v=guards2';
-import {preview,draw} from './art.js?v=pixel1';
+import {preview,draw} from './art.js?v=art2';
 import {packingHint} from './coach.js?v=pixel1';
 const $=s=>document.querySelector(s),root=$('#game'),board=$('#board'),scene=$('#scene'),tray=$('#tray'),dialog=$('#win');
 const games=LEVELS.map((_,i)=>createGame(i,'cozy'));let level=0,g=games[0],selected=null,issues=[],pointer=null,ghost=null,suppress=0,fxTimer;

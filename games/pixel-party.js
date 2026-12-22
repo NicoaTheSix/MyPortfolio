@@ -1,35 +1,35 @@
-// Procedural original art: shape -> material ramps -> stepped movement. No images.
-console.info('[像素夥伴 0/2] 輸入絕對URL：',import.meta.url,location.href);
-console.info('[像素夥伴 0/2] 輸出：目前頁面Canvas；不寫入檔案、不傳送資料。');
+import {P,painter,block,frog,robot,goose,truck,office,room,paper} from './arcade-art.js?v=art2';
+console.info('[遊樂場美術 0/3] 輸入絕對URL：',import.meta.url,new URL('./arcade-art.js?v=art2',import.meta.url).href,location.href);
+console.info('[遊樂場美術 0/3] 輸出：原創Canvas；不寫檔、不傳送資料。');
 const game=document.body.dataset.pixelGame;
 const host=document.querySelector(game==='button-bureau'?'.masthead':game==='clockout-gates'?'.title-row':game==='suitcase-sit'?'.title':'.notice');
-if(host){
-  const canvas=document.createElement('canvas');canvas.className='pixel-companion';canvas.width=64;canvas.height=40;canvas.setAttribute('aria-hidden','true');host.append(canvas);
-  const c=canvas.getContext('2d'),ink='#263c3b',paper='#fff6d8';
-  const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),w,h);};
-  function face(x,y){rect(x,y,2,3,ink);rect(x+9,y,2,3,ink);rect(x+4,y+5,4,1,ink);rect(x-2,y+4,3,2,'#e6a29a');rect(x+11,y+4,3,2,'#e6a29a');}
-  function paint(time){
-    c.clearRect(0,0,64,40);const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches||document.body.classList.contains('reduced')||document.querySelector('[data-motion="off"]');
-    const lift=reduced?0:[0,0,-1,-1,0,0,1,1][Math.floor(time/240)%8];
-    rect(14,34,36,3,'#263c3b22');c.save();c.translate(0,lift);
-    if(game==='button-bureau'){
-      rect(18,13,29,18,ink);rect(20,11,25,19,'#8eae71');rect(22,13,21,15,'#b1ce8a');rect(21,8,8,8,'#b1ce8a');rect(36,8,8,8,'#b1ce8a');face(25,16);
-      rect(20,28,9,5,'#6a865b');rect(38,28,9,5,'#6a865b');rect(39,22,12,10,paper);rect(42,24,5,2,'#c8ae80');rect(49,24,4,5,'#c8ae80');
-    }else if(game==='clockout-gates'){
-      rect(23,8,20,22,ink);rect(25,10,16,9,'#aacecd');face(27,11);rect(25,20,16,10,'#678bb6');rect(26,20,13,2,'#a4b7cb');rect(27,30,5,5,ink);rect(36,30,5,5,ink);
-      rect(17,22,6,8,'#b5cd9d');rect(43,22,7,9,'#e9c778');rect(45,20,3,2,ink);rect(28,5,9,2,'#edc674');
-    }else if(game==='suitcase-sit'){
-      rect(18,20,29,12,paper);rect(21,17,25,14,'#f0e5c1');rect(38,7,9,17,paper);rect(40,5,9,9,paper);rect(47,9,7,3,'#db9d53');rect(44,7,2,2,ink);
-      rect(25,22,12,6,'#d4c7a0');rect(23,32,8,2,'#db9d53');rect(37,32,8,2,'#db9d53');rect(10,25,10,9,'#b2c58e');rect(12,23,6,2,ink);
-    }else{
-      rect(9,20,32,13,ink);rect(11,17,27,13,'#a3bb86');rect(13,19,23,4,'#cce1aa');rect(39,22,15,11,ink);rect(41,19,9,10,'#d8bb79');rect(42,21,7,5,paper);face(18,24);
-      rect(15,32,8,5,ink);rect(42,32,8,5,ink);rect(17,33,4,2,'#b5c3ab');rect(44,33,4,2,'#b5c3ab');rect(19,11,12,6,'#dfbe85');
-    }
-    c.restore();
-  }
-  paint(0);let timer;
-  const update=()=>{clearInterval(timer);if(!document.hidden)timer=setInterval(()=>paint(performance.now()),180);};
-  document.addEventListener('visibilitychange',update);addEventListener('pagehide',()=>clearInterval(timer));addEventListener('pageshow',update);update();
+function canvas(parent,cls,w,h){const e=document.createElement('canvas');e.className=cls;e.width=w;e.height=h;e.setAttribute('aria-hidden','true');parent.append(e);return e;}
+const mascot=host?canvas(host,'pixel-companion',96,64):null;
+let panorama=null;
+if(game==='button-bureau'||game==='suitcase-sit'){
+ const anchor=document.querySelector(game==='button-bureau'?'.masthead':'.chapter');
+ const stage=document.createElement('div');stage.className='art-panorama';stage.setAttribute('aria-hidden','true');anchor.after(stage);panorama=canvas(stage,'arcade-scene',256,64);
 }
-console.info('[像素夥伴 1/2] 原創角色以整數像素繪製。');
-console.info('[像素夥伴 2/2] 呼吸動畫、減少動態及背景暫停就緒。');
+const counters=game==='button-bureau'?[...document.querySelectorAll('[data-slot]')].map((e,i)=>({button:e,canvas:canvas(e,'counter-art',96,56),i})):[];
+const resultParent=document.querySelector(game==='button-bureau'?'[data-result]':game==='clockout-gates'?'[data-result]':'#win');
+const resultCanvas=resultParent?canvas(resultParent,'art-result',64,48):null;
+const media=matchMedia('(prefers-reduced-motion: reduce)');
+const reduced=()=>media.matches||document.body.classList.contains('reduced')||Boolean(document.querySelector('[data-motion="off"]'))||Boolean(document.querySelector('#motion')?.checked);
+let timer=null,frame=0;
+function paint(){
+ const t=reduced()?0:frame++;
+ if(mascot){const c=mascot.getContext('2d');if(c){c.clearRect(0,0,96,64);c.save();c.translate(5,6);if(game==='button-bureau'){frog(c,4,5,t);paper(c,55,19,20,25);block(c,45,40,39,5,P.wood);}else if(game==='clockout-gates')robot(c,23,2,t,P.blue,'run');else if(game==='suitcase-sit'){goose(c,17,3,t);block(c,3,30,20,14,P.teal);block(c,8,27,10,3,P.ink);}else truck(c,13,15,P.teal,t);c.restore();}}
+ if(panorama){const c=panorama.getContext('2d');if(c)(game==='button-bureau'?office:room)(c,256,64,t);}
+ for(const {button,canvas:e,i} of counters){const c=e.getContext('2d');if(!c)continue;const {rect}=painter(c);const target=button.classList.contains('target'),gold=button.classList.contains('golden');c.clearRect(0,0,96,56);rect(0,2,96,45,target?'#c3d9b6':'#c8c4b0');rect(0,2,3,43,P.darkWood);rect(93,2,3,43,P.darkWood);rect(3,2,90,3,'#e7d5b0');if(i===1||i===4)paper(c,70,9,16,22);else{block(c,9,10,15,20,P.teal);rect(11,13,11,7,'#b9d0be');}frog(c,28,7,t,'idle',target?'#71a97c':['#8b9e86','#8da7a0','#b29cbd','#9caf79','#a5a58e','#8fa5b0'][i]);block(c,0,42,96,14,P.wood,3);rect(4,45,88,1,'#e6bc81');paper(c,8,37,20,12);block(c,70,37,17,7,gold?P.gold:target?P.teal:P.darkWood);block(c,75,31,7,7,gold?P.gold:P.darkWood);if(target){rect(71,46,13,2,P.paper);rect(2,3,2,35,P.gold);}}
+ if(resultCanvas){const c=resultCanvas.getContext('2d');if(c){c.clearRect(0,0,64,48);const failed=Boolean(document.querySelector('[data-result="failure"]'))||game==='button-bureau'&&!document.querySelector('[data-rank]')?.textContent.includes('準時下班');if(game==='suitcase-sit')goose(c,8,1,t,'win');else if(game==='button-bureau')frog(c,8,3,t,failed?'lose':'win');else if(game==='pixel-movers')truck(c,4,7,P.teal,t);else robot(c,9,2,t,P.blue,failed?'idle':'win');}}
+}
+function sync(){clearInterval(timer);timer=null;paint();if(!document.hidden&&!reduced())timer=setInterval(paint,180);}
+media.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);
+document.addEventListener('change',e=>{if(e.target.id==='motion')sync();});
+const stateRoot=document.querySelector('[data-game]')||document.querySelector('#game');
+const observer=new MutationObserver(()=>{if(reduced()!==Boolean(!timer&&!document.hidden))sync();else paint();});
+function observe(){if(stateRoot)observer.observe(stateRoot,{attributes:true,attributeFilter:['data-state','data-result','data-phase','data-motion']});for(const {button} of counters)observer.observe(button,{attributes:true,attributeFilter:['class']});observer.observe(document.body,{attributes:true,attributeFilter:['class']});}
+observe();addEventListener('pagehide',()=>{clearInterval(timer);observer.disconnect();});addEventListener('pageshow',()=>{observe();sync();});sync();
+console.info('[遊樂場美術 1/3] 原創場景、方向光材質與四款角色就緒。');
+console.info('[遊樂場美術 2/3] 整數像素、狀態繪製與180ms持續影格就緒。');
+console.info('[遊樂場美術 3/3] 減少動態停用裝飾計時器，背景頁暫停。');

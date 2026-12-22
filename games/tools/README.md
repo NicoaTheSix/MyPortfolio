@@ -12,3 +12,7 @@
 新增cozy-check.mjs：列出絕對輸入及可選輸出JSON路徑，五階段依序測補件加時／結算、乘法門重試、行李三關教練與防撞、16張搬家圖與連續復原、實際HTML預設模式。用法：node games/tools/cozy-check.mjs [報告絕對路徑]。報告只放本機.preview/games-pixel-evidence，不發布驗收截圖或紀錄。
 
 resource-check.mjs [網站基底URL] [輸出JSON絕對路徑]：三階段核對35個遊戲／共用字型資源HTTP、MIME與內容，中英文首頁四入口及Motion Lab仍404；不把未公開的測試fixture列為資源。首頁文案只在四個demo遊戲article內更新，替換前後比對移除這四區後的HTML完全相等，保留其他內容。
+
+## 美術整合覆核
+
+從專案根目錄執行node games/tools/art-check.mjs，可傳入完整MyPortfolio根網址與--report的絕對JSON路徑。程式先列絕對來源與輸出，再驗入口、原規則／圖庫未變、模組依賴、65KB預算及無外連；選用HTTP時逐一核對內容與MIME並記錄單次請求毫秒數。這是HTTP樣本，不代表實體手機整頁載入速度。實際操作與截圖另記在本機.preview/game-art-evidence。

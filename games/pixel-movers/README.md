@@ -28,3 +28,8 @@ check.mjs另可傳公開遊戲URL，核對所有核心模組、16 JPEG內容及M
 預設輕鬆模式：搬運每180ms一步，10次連續復原。原味模式維持100ms和1次復原。關卡視窗可切換模式並重開當組十關。五泊位、三列、16張既有題庫及種子不變。提示與預演使用獨立history，不能耗掉玩家復原；提示只給下一列，仍先預演再確認出發。
 
 執行流程：原入口載入共用pixel-party.css／pixel-party.js → 選擇預設輕鬆或原味挑戰 → 原生按鈕操作 → 失誤可用恢復機制 → 結算／重玩。各程式console先列絕對來源URL與輸出位置，分階段回報載入。規則測試另執行 node games/tools/cozy-check.mjs，搭配各遊戲原check.mjs；實際瀏覽器與HTTP驗證另記，不將模擬回放當成實機測試。
+
+
+## 2026-12-22 原創遊樂場美術
+
+本批絕對工作目錄：C:/Users/nick5/Documents/ChatGPT/Portfolio 網站設置/.preview/game-art-direction/games/pixel-movers。載入同目錄原狀態與../arcade-art.js、../arcade-skin.css、../pixel-party.js，輸出目前瀏覽器Canvas及HTML畫面，不存檔或傳送資料。共用材質、角色與減少動態流程見../README.md。原玩法、難度與規則保持不變，入口／美術模組採art2快取鍵；檢查程式先列絕對輸入與輸出，再逐階段驗證。手機、結算與公開驗證另記。
