@@ -1,5 +1,5 @@
 import {LEVELS,definition} from './levels.js?v=1';
-import {createGame,act,attempt,reset,occupants,packed,itemStatus,itemHeight,placementIssue} from './rules.js?v=pixel1';
+import {createGame,act,attempt,reset,occupants,packed,itemStatus,itemHeight,placementIssue} from './rules.js?v=guards2';
 import {preview,draw} from './art.js?v=pixel1';
 import {packingHint} from './coach.js?v=pixel1';
 const $=s=>document.querySelector(s),root=$('#game'),board=$('#board'),scene=$('#scene'),tray=$('#tray'),dialog=$('#win');

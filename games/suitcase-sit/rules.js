@@ -1,7 +1,8 @@
 import {WIDTH,HEIGHT,DEPTH,LEVELS,definition,shape} from './levels.js?v=1';
 const copy=x=>JSON.parse(JSON.stringify(x));
 function core(g){return copy({level:g.level,mode:g.mode,guards:g.guards,items:g.items,potOpen:g.potOpen,won:g.won,kicks:g.kicks});}
-export function createGame(level=0,mode='challenge'){return {level,mode,guards:mode==='cozy'?3:0,items:Object.fromEntries(LEVELS[level].items.map(d=>[d.id,{turn:0,pose:null,inside:d.id==='lid'?'lid':null,compressed:false,broken:false}])),potOpen:false,won:false,kicks:0,history:[]};}
+// Reserve protection for the round; only cozy mode may spend it.
+export function createGame(level=0,mode='challenge'){return {level,mode,guards:3,items:Object.fromEntries(LEVELS[level].items.map(d=>[d.id,{turn:0,pose:null,inside:d.id==='lid'?'lid':null,compressed:false,broken:false}])),potOpen:false,won:false,kicks:0,history:[]};}
 export function cells(g,id,pose=g.items[id].pose,turn=g.items[id].turn){if(!pose)return [];return shape(definition(g.level,id),turn).map(([x,y])=>[x+pose.x,y+pose.y]);}
 export function packed(g,id){const i=g.items[id];if(!i)return false;if(i.inside==='lid')return !g.potOpen&&packed(g,'pot');if(i.inside)return packed(g,i.inside);return !!i.pose;}
 export function occupants(g,exclude=null){const out=new Map();for(const [id,i]of Object.entries(g.items)){if(id===exclude||i.inside||!i.pose)continue;for(const [x,y]of cells(g,id))out.set(x+','+y,id);}return out;}
@@ -10,7 +11,8 @@ export function itemHeight(g,id){const i=g.items[id],d=definition(g.level,id);if
 export function placementIssue(g,id,x,y,turn=g.items[id].turn){if(!Number.isInteger(x)||!Number.isInteger(y))return '請放在完整格子上。';const ps=cells(g,id,{x,y},turn);if(ps.some(([a,b])=>a<0||a>=WIDTH||b<0||b>=HEIGHT))return '有一部分跑出箱緣了，原位保留。';const occupied=occupants(g,id);const hit=ps.map(p=>occupied.get(p.join(','))).find(Boolean);return hit?`碰到${definition(g.level,hit).name}了，原位保留。`:null;}
 function nestIssue(g,id,target){const d=definition(g.level,target),item=definition(g.level,id);if(!d?.accepts?.includes(id))return '這個物品收不進那裡。';if(g.items[id].broken)return '先用復原救回損壞的物品。';if(target==='pot'&&!g.potOpen)return '先選電鍋，按「打開電鍋」。';const used=Object.entries(g.items).filter(([other,i])=>other!==id&&i.inside===target).reduce((sum,[other])=>sum+definition(g.level,other).cells.length,0);return used+item.cells.length>d.capacity?'裡面的空間不夠，先取出一件。':null;}
 function change(g,label,mutate){const draft=core(g),result=mutate(draft);if(!result.ok)return result;draft.won=false;g.history.push({before:core(g),label});if(g.history.length>100)g.history.shift();Object.assign(g,draft);return result;}
-export function act(g,command){const {type,id}=command;if(type==='undo'){const last=g.history.pop();if(!last)return {ok:false,message:'還沒有需要復原的操作。'};Object.assign(g,copy(last.before));return {ok:true,message:'已復原：'+last.label};}
+// Difficulty is a current preference, not an undoable packing action.
+export function act(g,command){const {type,id}=command;if(type==='undo'){const last=g.history.pop();if(!last)return {ok:false,message:'還沒有需要復原的操作。'};const mode=g.mode;Object.assign(g,copy(last.before),{mode});return {ok:true,message:'已復原：'+last.label};}
   if(!g.items[id]&&!['pot','press'].includes(type))return {ok:false,message:'先選一件物品。'};
   if(type==='place')return change(g,'移動'+definition(g.level,id).name,d=>{
     if(d.items[id].inside==='lid')return {ok:false,message:'鍋蓋還扣在電鍋上，先打開電鍋。'};

@@ -31,3 +31,9 @@
 預設輕鬆教練：coach.js依當前擺法只回傳下一步，可選擇按一次協助一個動作。保留三關、旋轉、容器、壓縮及鵝。3次防撞保護也包含在復原狀態。art.js以24px離屏原創圖形做整數倍率放大，不載入第三方素材。
 
 執行流程：原入口載入共用pixel-party.css／pixel-party.js → 選擇預設輕鬆或原味挑戰 → 原生按鈕操作 → 失誤可用恢復機制 → 結算／重玩。各程式console先列絕對來源URL與輸出位置，分階段回報載入。規則測試另執行 node games/tools/cozy-check.mjs，搭配各遊戲原check.mjs；實際瀏覽器與HTTP驗證另記，不將模擬回放當成實機測試。
+
+## 2026-12-22 難度切換與復原回歸
+
+本批絕對輸入目錄：C:/Users/nick5/Documents/ChatGPT/Portfolio 網站設置/.preview/suitcase-difficulty-regression/games/suitcase-sit。輸入rules.js與levels.js；輸出同目錄程式及瀏覽器記憶體，不存個人資料。regression-check.mjs先列絕對來源，再分三階段驗證A（輕鬆放置→挑戰→復原）、B（挑戰重置→輕鬆→硬壓）、消耗／耗盡／切換不補充與三關返回模式；僅輸出終端結果。
+
+流程：先在公開入口重現並以node games/suitcase-sit/regression-check.mjs確認失敗 → 核對歷史快照與重置狀態 → 限此遊戲修正 → 重跑回歸與原三關完整解 → 瀏覽器手機及桌機驗證 → 核對Git diff範圍 → 依原授權部署並確認Pages與公開兩流程。復原只恢復行李與當時剩餘保護，不改目前難度；每次新關／重置保留3次供輕鬆使用，挑戰不消耗，切換難度不補充。
