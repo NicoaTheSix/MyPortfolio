@@ -13,6 +13,7 @@ types['.webp']='image/webp';
 types['.jpg']='image/jpeg';
 types['.pdf']='application/pdf';
 const publicFiles = new Set(['brand.css','index.html', 'styles.css', 'script.js', 'assets/portrait.png', 'assets/business-card.png', 'assets/services-poster.png', 'assets/favicon.svg', 'assets/social-linkedin.png', 'assets/social-github.png', 'assets/social-medium.png', 'assets/social-youtube.png']);
+for(const file of ['index.html','atlas.css','atlas.js','model.js','dom.js','data.json'])publicFiles.add('resources/'+file);
 for(const file of ['pixel-party.css','pixel-party.js','arcade-art.js','arcade-skin.css','motion.js','motion.css'])publicFiles.add('games/'+file);
 for(const file of ['index.html','game.css','game.js','rules.js','notation.js','art.js','sprout.svg'])publicFiles.add('games/sightread/'+file);
 publicFiles.add('games/suitcase-sit/coach.js');

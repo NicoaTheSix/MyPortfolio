@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171916">
+<title>資源檔案庫 Resource Atlas｜Nicoa’Lab</title>
+<meta name="description" content="Nicoa’Lab 公開資源檔案庫：以10個分類整理網站、GitHub、Skills、公開貼文與影片文字觀察。搜尋、篩選並回到原始來源。">
+<link rel="canonical" href="https://nicoathesix.github.io/MyPortfolio/resources/">
+<meta property="og:title" content="資源檔案庫 Resource Atlas｜Nicoa’Lab"><meta property="og:description" content="把靈感、工具與方法，整理成可查找的索引。"><meta property="og:type" content="website"><meta property="og:url" content="https://nicoathesix.github.io/MyPortfolio/resources/">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./atlas.css?v=atlas1"><script type="module" src="./atlas.js?v=atlas1"></script>
+</head>
+<body>
+<a class="skip" href="#catalog">跳至資源索引</a>
+<header class="masthead"><a class="wordmark" href="../">Nicoa’Lab<span> / FIELD ARCHIVE</span></a><nav aria-label="網站導覽"><a href="../#website-demos">作品集 ↗</a><a href="../en/">English site ↗</a><a href="#scope">收錄說明 ↓</a></nav></header>
+<main>
+<section class="hero" aria-labelledby="page-title">
+ <div class="hero-copy"><p class="eyebrow"><span class="square" aria-hidden="true"></span> PUBLIC RESOURCE INDEX <span>VOL. 01</span></p><h1 id="page-title">資源<span>檔案庫</span><small>RESOURCE ATLAS</small></h1><p class="intro">從一個靈感，找到下一個做法。<br>網站、工具、技能與公開筆記，依線索歸檔。</p><a class="hero-link" href="#catalog">翻開索引 <span aria-hidden="true">↓</span></a></div>
+ <div class="archive-map" aria-hidden="true"><div class="map-grid"></div><div class="map-cross c1">+</div><div class="map-cross c2">+</div><div class="map-cross c3">+</div><div class="orbit o1"></div><div class="orbit o2"></div><div class="index-tile tile-a"><span>01 / INTERFACES</span><b>UI</b><i>介面與案例</i></div><div class="index-tile tile-b"><span>04 / WORKFLOWS</span><b>SKILLS</b><i>工具與方法</i></div><div class="index-tile tile-c"><span>06 / MOVING IMAGE</span><b>FRAME<br>NOTES</b><i>觀察與線索</i></div><span class="map-label">CONNECT THE REFERENCES.</span></div>
+</section>
+<section class="inventory" aria-label="索引概況"><div><strong id="total-count">—</strong><span>公開條目 / ENTRIES</span></div><div><strong>10</strong><span>主題分類 / SUBJECTS</span></div><div><strong id="relation-count">—</strong><span>關聯線索 / LINKS</span></div><div><strong id="video-count">—</strong><span>影片文字觀察 / NOTES</span></div></section>
+<section class="catalog" id="catalog" aria-labelledby="catalog-title">
+ <div class="catalog-heading"><div><p class="eyebrow">01 / THE INDEX</p><h2 id="catalog-title">依線索查找</h2></div><p id="edition-date">公開索引 · 首版</p></div>
+ <div class="catalog-layout">
+ <aside class="sidebar"><h3>分類目錄 <span>SUBJECTS</span></h3><nav id="categories" aria-label="資源分類"><p>正在整理分類…</p></nav><div class="sidebar-note"><span aria-hidden="true">✦</span><p>收藏是起點。<br>使用前，請回到原文確認<br>版本、條件與授權。</p></div></aside>
+ <div class="catalog-main">
+ <form class="search-box" id="search-form" role="search"><label for="query">搜尋公開索引</label><div class="search-field"><span aria-hidden="true">⌕</span><input id="query" name="q" type="search" placeholder="搜尋名稱、作者、工具或用途…" autocomplete="off"><button type="submit" aria-label="搜尋">↵</button></div></form>
+ <details class="filters" id="filters"><summary>篩選條件 <span id="filter-count">展開 5 項條件 + 標籤</span></summary><div class="filter-grid">
+  <label>資源類型<select id="type"><option value="">全部類型</option></select></label>
+  <label>來源網域<select id="source"><option value="">全部來源</option></select></label>
+  <label>可取得性<select id="access"><option value="">全部狀態</option></select></label>
+  <label>授權線索<select id="license"><option value="">全部授權</option><option value="unknown">授權未知</option><option value="reviewed">已有授權線索</option></select></label>
+  <label>Skill 安裝紀錄<select id="install"><option value="">全部安裝紀錄</option><option value="installed">已記錄安裝</option><option value="unknown">安裝狀態未知</option><option value="not_installed">已確認未安裝</option><option value="na">非 Skill</option></select></label>
+  <label>標籤<input id="tag" list="tag-list" placeholder="輸入或選擇標籤" autocomplete="off"><datalist id="tag-list"></datalist></label>
+ </div><p>「未知」不等於未安裝或可自由使用。篩選依提供資料的紀錄，並非即時狀態。</p></details>
+ <div class="result-bar"><p id="result-status" role="status" aria-live="polite">正在載入公開資料…</p><button id="reset" type="button">清除全部條件 ↺</button></div>
+ <div id="list-view"><div class="active-filters" id="active-filters" aria-label="目前篩選條件"></div><div class="resource-grid" id="results" aria-busy="true"><div class="loading">正在開啟檔案庫…</div></div><nav class="pagination" id="pagination" aria-label="資源分頁"></nav></div>
+ <div id="detail-view" hidden></div>
+ <noscript><p class="notice">搜尋與詳情需要 JavaScript。此頁不使用外部追蹤或媒體嵌入；請啟用 JavaScript 以讀取公開索引。</p></noscript>
+ </div></div>
+</section>
+<section class="scope" id="scope" aria-labelledby="scope-title"><p class="eyebrow">02 / READING THE ARCHIVE</p><h2 id="scope-title">索引，也是查核的起點。</h2><div class="scope-grid"><article><span>01</span><h3>收錄，不等於推薦</h3><p>短摘要只說明資源內容與可能用途，不代表完整深讀、功能實測或第三方背書。可取得性與查核日期依本次提供的公開紀錄，連結狀態可能改變。</p></article><article><span>02</span><h3>原文與授權，分開確認</h3><p id="quality-note">授權未知的條目會明示。公開可讀不代表可以重製；有授權線索仍須確認實際條款。未取得的作者、日期與內容保留未知。</p></article><article><span>03</span><h3>影片只有文字觀察</h3><p id="video-note">數值掃描與稀疏畫面觀察分開記錄，不代表逐幀人工語意判讀。此站不重傳第三方畫格、影音或全文，完整內容請到原始來源。</p></article></div><p class="scope-foot">首版固定資料快照 · 不安裝技能 · 不蒐集搜尋內容 · 不含私人對話或電腦配置</p></section>
+</main>
+<footer><a class="wordmark" href="../">Nicoa’Lab</a><p>WORDS, CODE & REFERENCES.</p><a href="#page-title">回到頁首 ↑</a></footer>
+</body></html>
