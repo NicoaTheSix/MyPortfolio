@@ -571,4 +571,6 @@ node .\prepare-portfolio-locales.mjs 'C:\素材\services-en.png' 'C:\素材\busi
 
 ## 五款遊戲流暢動畫與視譜自動換題（本機待驗收）
 
-獨立分支codex/game-smooth-motion，預覽http://127.0.0.1:4290/MyPortfolio/。共用角色與乘法門連續運動、行李位置補間、搬家增量渲染／弧線搬運、視譜答對自動換題與過場；保留所有規則與難度。流程、絕對輸入輸出與檢查見[動畫說明](games/MOTION-README.md)。未推送或部署，正式v1.39不變。
+獨立分支codex/game-smooth-motion，預覽http://127.0.0.1:4290/MyPortfolio/。共用角色與乘法門連續運動、行李位置補間、搬家增量渲染／弧線搬運、視譜答對自動換題與過場；保留所有規則與難度。流程、絕對輸入輸出與檢查見[動畫說明](games/MOTION-README.md)。
+
+使用者於2026-12-24以「驗收完畢」確認交付快照 `dc3d582fe09e4206ce2a0e1b05bfa6965b41366b`；同批 `games-smooth-motion` 由v1.39升為v1.40。確認ID為 `games-smooth-motion-dc3d582-user-confirmed`。流程：先顯示本目錄VERSION與README.md的絕對輸入／輸出位址及階段進度，核對工作目錄與交付快照一致，僅更新這兩份版本文件，驗證差異後保存正式提交及v1.40標籤，追加中央完成事件與產出清單。這是本機驗收升版，不推送或部署；原功能驗證紀錄保留於 `.preview/game-motion-evidence`，其版本欄位描述驗收前狀態。
