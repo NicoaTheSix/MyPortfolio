@@ -18,3 +18,8 @@ Output: browser `http://127.0.0.1:4288/MyPortfolio/games/sightread/`; progress s
 Only the first submitted answer per card counts in accuracy and reaction time; retries remain free. Hints in practice are marked assisted and excluded from first-try accuracy. Challenge cannot request hints. A skipped unanswered card counts as incorrect. Accuracy/weakness stats persist; practice has no lock/unlock gating. Challenge is60seconds, pauses when hidden. Independent tapping checks four equal intervals (five taps), not a melody or composed rhythm. All answers use concert-pitch names; enharmonic answer labels group equivalent pitch classes. Octave questions include octave numbers. Each card resets accidental context.
 
 Full score performance, microphone analysis, physical MIDI and authorized score import are future options. No simulated import control, certification or full professional sight-playing claim.
+
+
+## 本批動畫與自動換題
+
+本機4290版：答對後約350ms自動進入下一張，答錯留在原卡解釋／重試；提示統計不變。切階段、語言、暫停、結束或清除時取消待換題；恢復當前正答卡才重新排程。卡片使用短淡入與位移，拍點與角色改為連續畫面時鐘。流程、絕對輸入輸出與驗證見../MOTION-README.md。

@@ -16,3 +16,8 @@ resource-check.mjs [網站基底URL] [輸出JSON絕對路徑]：三階段核對3
 ## 美術整合覆核
 
 從專案根目錄執行node games/tools/art-check.mjs，可傳入完整MyPortfolio根網址與--report的絕對JSON路徑。程式先列絕對來源與輸出，再驗入口、原規則／圖庫未變、模組依賴、65KB預算及無外連；選用HTTP時逐一核對內容與MIME並記錄單次請求毫秒數。這是HTTP樣本，不代表實體手機整頁載入速度。實際操作與截圖另記在本機.preview/game-art-evidence。
+
+
+## 流暢動畫檢查
+
+從game-smooth-motion根目錄執行node games/tools/motion-check.mjs [報告絕對路徑]。先列出絕對輸入與輸出，再逐階段驗證60/120Hz排程、長幀限制、連續位置補間、單次／可取消自動換題、非整數時間的Canvas座標、真實DOM保留及空泊位復原、五個入口與原規則雜湊。DOM測試使用專案既有linkedom開發依賴（一般node_modules或此工作區根目錄的node_modules），不將依賴加入公開網站。

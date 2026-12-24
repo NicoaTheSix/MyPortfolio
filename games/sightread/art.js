@@ -1,7 +1,7 @@
 // Original procedural pixel scene. All art pixels are integer coordinates; no image textures.
 // Face normals and a shared upper-left key compute the quantized material tones.
 const ramps={wall:['#315356','#476f6c','#6c9790','#9ab7a4'],wood:['#493e3d','#73544a','#a77b5b','#d5ac79'],paper:['#8e9986','#b5bf9b','#dfdbba','#fff1d0'],plum:['#302b43','#55415d','#89728e','#bc9dba'],gold:['#715b39','#a98945','#d6b363','#f8d991']};
-export function mountArt(canvas){const c=canvas.getContext('2d'),W=280,H=96;canvas.width=W;canvas.height=H;let tick=0,last=0,stopped=false,frame=0;const media=matchMedia('(prefers-reduced-motion: reduce)');
+export function mountArt(canvas){const c=canvas.getContext('2d'),W=280,H=96;canvas.width=W;canvas.height=H;let tick=0,last=0,stopped=false,frame=0,reaction=-Infinity;const media=matchMedia('(prefers-reduced-motion: reduce)');
  const light=(r,n=[0,0,1],x=140,y=50)=>{const key=Math.max(0,-n[0]*.48-n[1]*.55+n[2]*.68),lamp=Math.max(0,1-Math.hypot(x-49,y-61)/72)*.32;return ramps[r][Math.min(3,Math.floor((.28+key*.57+lamp)*3.5))];};
  const box=(x,y,w,h,r,n=[0,0,1])=>{c.fillStyle=light(r,n,x+w/2,y+h/2);c.fillRect(Math.round(x),Math.round(y),w,h);};
  const poly=(points,r,n)=>{c.fillStyle=light(r,n,points[0][0],points[0][1]);c.beginPath();points.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();};
@@ -16,12 +16,12 @@ export function mountArt(canvas){const c=canvas.getContext('2d'),W=280,H=96;canv
   // Folded open book, contact shadow then faces with different normals.
   rect(86,78,61,3,'#493e3d');poly([[87,67],[114,71],[114,79],[87,75]],'paper',[-.3,-.6,1]);poly([[114,71],[142,66],[142,74],[114,79]],'paper',[.5,-.5,.7]);rect(113,71,2,8,'#8e9986');for(let i=0;i<3;i++){rect(91,70+i*2,16,1,'#8e9986');rect(121,69+i*2,16,1,'#b5bf9b');}
   // Owl librarian: broad ear tufts, round face, tiny glasses and feet; not a cat.
-  const y=(tick%360>=180?1:0),blink=tick%360>=332&&tick%360<344;rect(175,81,44,3,'#493e3d');box(183,52+y,31,29,'plum');box(178,43+y,40,25,'plum');box(182,38+y,8,9,'plum');box(207,38+y,8,9,'plum');box(181,47+y,34,16,'paper');box(184,49+y,11,11,'gold');box(201,49+y,11,11,'gold');rect(187,blink?55+y:51+y,4,blink?2:6,'#263c42');rect(204,blink?55+y:51+y,4,blink?2:6,'#263c42');rect(193,53+y,10,2,'#73544a');poly([[194,60+y],[202,60+y],[198,65+y]],'gold',[0,-.3,1]);box(190,68+y,17,12,'paper');rect(180,80,12,3,'#d6b363');rect(205,80,12,3,'#d6b363');box(175,63+y,7,12,'plum',[-.7,0,.7]);box(215,63+y,7,12,'plum',[.7,0,.7]);
-  block(244,67,24,14,'plum');block(238,60,28,5,'paper');
+  const reactionAge=(tick-reaction)/60,bob=-1.6*(1-Math.cos(tick/60*Math.PI/2.8))+(reactionAge>=0&&reactionAge<.5?-6*Math.sin(reactionAge/.5*Math.PI):0),y=0,blink=tick%360>=332&&tick%360<344;rect(175,81,44,3,'#493e3d');c.save();c.translate(0,bob);box(183,52+y,31,29,'plum');box(178,43+y,40,25,'plum');box(182,38+y,8,9,'plum');box(207,38+y,8,9,'plum');box(181,47+y,34,16,'paper');box(184,49+y,11,11,'gold');box(201,49+y,11,11,'gold');rect(187,blink?55+y:51+y,4,blink?2:6,'#263c42');rect(204,blink?55+y:51+y,4,blink?2:6,'#263c42');rect(193,53+y,10,2,'#73544a');poly([[194,60+y],[202,60+y],[198,65+y]],'gold',[0,-.3,1]);box(190,68+y,17,12,'paper');rect(180,80,12,3,'#d6b363');rect(205,80,12,3,'#d6b363');box(175,63+y,7,12,'plum',[-.7,0,.7]);box(215,63+y,7,12,'plum',[.7,0,.7]);
+  c.restore();block(244,67,24,14,'plum');block(238,60,28,5,'paper');
  }
  function schedule(){if(!stopped&&!media.matches&&!document.hidden&&!frame)frame=requestAnimationFrame(loop);}
- function loop(t){frame=0;if(stopped||media.matches||document.hidden)return;if(t-last>=1000/20){tick+=3;draw();last=t;}schedule();}
+ function loop(t){frame=0;if(stopped||media.matches||document.hidden)return;if(t-last>=1000/60-.75){tick+=last?Math.min(50,t-last)*.06:0;draw();last=t;}schedule();}
  function sync(){if(frame)cancelAnimationFrame(frame);frame=0;last=0;if(!document.hidden)draw();schedule();}
  media.addEventListener('change',sync);document.addEventListener('visibilitychange',sync);
- draw();schedule();return()=>{stopped=true;if(frame)cancelAnimationFrame(frame);media.removeEventListener('change',sync);document.removeEventListener('visibilitychange',sync);};
+ draw();schedule();const dispose=()=>{stopped=true;if(frame)cancelAnimationFrame(frame);media.removeEventListener('change',sync);document.removeEventListener('visibilitychange',sync);};dispose.react=()=>{reaction=tick;};return dispose;
 }

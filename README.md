@@ -567,3 +567,8 @@ node .\prepare-portfolio-locales.mjs 'C:\素材\services-en.png' 'C:\素材\busi
 ## 豆芽視譜室（本機預覽，尚未部署）
 
 新增雙語首頁入口與 `/MyPortfolio/games/sightread/`，以五階無聲獨立卡片練習音名、譜號、加線、音值、等拍點按、調號、同時音程及雙譜表和弦。原創像素貓頭鷹場景與清晰 SVG 樂譜分開繪製。提供無限練習、60秒挑戰、免費重試、首次作答統計、本機進度與清除。沒有原創旋律、譜例序列、音訊、MIDI 或外部素材。流程、絕對輸入輸出與檢查見 [遊戲 README](games/sightread/README.md)。只在獨立分支 `codex/sightread-game` 驗收；本次未授權公開部署，正式v1.39維持不變。
+
+
+## 五款遊戲流暢動畫與視譜自動換題（本機待驗收）
+
+獨立分支codex/game-smooth-motion，預覽http://127.0.0.1:4290/MyPortfolio/。共用角色與乘法門連續運動、行李位置補間、搬家增量渲染／弧線搬運、視譜答對自動換題與過場；保留所有規則與難度。流程、絕對輸入輸出與檢查見[動畫說明](games/MOTION-README.md)。未推送或部署，正式v1.39不變。

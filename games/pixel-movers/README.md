@@ -33,3 +33,8 @@ check.mjs另可傳公開遊戲URL，核對所有核心模組、16 JPEG內容及M
 ## 2026-12-22 原創遊樂場美術
 
 本批絕對工作目錄：C:/Users/nick5/Documents/ChatGPT/Portfolio 網站設置/.preview/game-art-direction/games/pixel-movers。載入同目錄原狀態與../arcade-art.js、../arcade-skin.css、../pixel-party.js，輸出目前瀏覽器Canvas及HTML畫面，不存檔或傳送資料。共用材質、角色與減少動態流程見../README.md。原玩法、難度與規則保持不變，入口／美術模組採art2快取鍵；檢查程式先列絕對輸入與輸出，再逐階段驗證。手機、結算與公開驗證另記。
+
+
+## 本批流暢動畫
+
+4290本機版以render.js保留格子／泊位DOM節點，只更新變動的文字與狀態；搬運使用約420ms的弧線動畫。100/180ms原玩法取貨間隔不改。復原／重試取消飛行，空泊位回復文字；減少動態停止裝飾。motion-check以專案現有linkedom檢查真實DOM節點持續與空泊位復原。流程與絕對輸入輸出見../MOTION-README.md。

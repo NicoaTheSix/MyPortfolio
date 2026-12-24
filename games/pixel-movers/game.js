@@ -1,10 +1,12 @@
+import {renderPixels,renderSlots} from './render.js?v=smooth1';
+import {reveal} from '../motion.js';
 import {LEVELS,COLORS} from './levels.js?v=extreme';
 import {BANK} from './bank.js?v=extreme';
 import {selectSet,freshSeed} from './sets.js?v=extreme';
 import {createGame,exposed,jobs,state,dispatch,step,undo,waitingReason,reset} from './rules.js?v=pixel1';
 import {hintSnapshot,hintFingerprint} from './hints.js?v=pixel1';
 import {previewDispatch,relaySlots} from './preview.js?v=pixel1';
-import {truck,P} from '../arcade-art.js?v=art2';
+import {truck,P} from '../arcade-art.js?v=smooth1';
 const $=s=>document.querySelector(s),directions={all:'全邊',N:'上↓',E:'右←',S:'下↑',W:'左→'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const label=c=>COLORS[c].name+COLORS[c].symbol;
@@ -52,14 +54,14 @@ function render(queues=true){
   d.palette.forEach((rgb,i)=>{const key='ABCD'[i];document.documentElement.style.setProperty('--'+['gold','pink','blue','green'][i],`rgb(${rgb.join(',')})`);document.documentElement.style.setProperty('--ink-'+key,rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722<120?'#fff9ea':'#172c2a');});
   $('#art-title').textContent=d.source.title;$('#artist').textContent=d.source.artist;$('#source-link').href=d.source.page;$('#original').src=d.source.thumbnail;$('#original').alt=d.source.title+'，CC0原作參考';$('#level-note').textContent='觀察取貨入口與後排，預演只說眼前結果。';
   $('#queues').innerHTML=g.queues.map((q,i)=>`<div class="queue">${q.length?teamMarkup(q[0],i):'<span class="queue-empty">出發完畢</span>'}<span class="queue-peek">第${i+1}列 · ${q.length>1?'後 '+q.slice(1,3).map(t=>label(t.color)+t.total+directions[t.entry]).join(' '):'後排空'}</span></div>`).join('');
-  paintTeamArt($('#queues'));
+  paintTeamArt($('#queues'));for(const b of $('#queues').querySelectorAll('button.team'))reveal(b,{distance:12,duration:240,reduced:$('#motion').checked});
  }
  const p=Number.isInteger(selectedColumn)?previewDispatch(g,selectedColumn):null,orders=new Map(p?.pixels.map((pixel,i)=>[pixel,i+1])||[]);
  $('#game').dataset.phase=phase;$('#game').dataset.puzzle=d.id;$('#game').dataset.queued=g.queues.flat().length;$('#game').dataset.relay=relayTotal;$('#game').dataset.selectedColumn=selectedColumn??'';
  $('#heading').textContent=String(g.level+1).padStart(2,'0')+' / 10';$('#progress').textContent=`${g.removed} / ${total}`;$('#meter').max=total;$('#meter').value=g.removed;
- $('#pixels').innerHTML=g.pixels.map((c,i)=>`<span class="pixel ${c?'filled color-'+c+(open.has(i)?' exposed':'')+(orders.has(i)?' predicted':''):'empty'}" data-pixel="${i}" ${orders.has(i)?`data-order="${orders.get(i)}"`:''} aria-hidden="true">${c?COLORS[c].symbol:''}</span>`).join('');
+ renderPixels($('#pixels'),g.pixels,open,orders,COLORS);
  const available=[...new Set([...open].map(i=>g.pixels[i]))].map(label).join(' ');$('#board').setAttribute('aria-label',d.name+'，'+g.removed+'格已搬；'+directions[previewEntry]+'可取 '+available+(p?.ok?'；本隊預演可搬'+p.moved+'格，還等'+p.remaining+'格':''));$('#edge-info').textContent='可取 '+available;$('#entry-select').value=previewEntry;
- $('#slots').innerHTML=g.slots.map((s,i)=>s?`<div class="slot loaded color-${s.color}${work[i].length?'':' waiting'}${relayMarks.has(i)?' relay':''}" data-slot="${i}" aria-label="泊位${i+1}，${esc(waitingReason(g,i))}"><strong>${COLORS[s.color].symbol} <span class="remaining">${s.left}</span></strong><small>${i+1} · ${directions[s.entry]} ${work[i].length?'搬運':'等路'}</small></div>`:`<div class="slot" data-slot="${i}" aria-label="泊位${i+1}空位"><span>泊位 ${i+1}</span><small>空位</small></div>`).join('');
+ renderSlots($('#slots'),g.slots,work,relayMarks,directions,COLORS,i=>waitingReason(g,i));
  for(const b of document.querySelectorAll('#queues [data-column]')){b.disabled=g.slots.every(Boolean)||phase==='won';b.setAttribute('aria-pressed',String(Number(b.dataset.column)===selectedColumn));}
  $('#undo').disabled=!g.undoLeft||!g.before;$('#undo').textContent=g.undoLeft?`↶ 復原 ${g.undoLeft}`:'↶ 已用完';$('#send').disabled=!p?.ok||phase==='won';
  if(p?.ok){const t=g.queues[selectedColumn][0];$('#preview-title').textContent=`第${selectedColumn+1}列 ${label(t.color)} ${directions[t.entry]} · 可搬 ${p.moved}/${p.total}`;$('#preview-text').textContent=`還等 ${p.remaining} 格。暫不再派隊的預演，非通關保證。`;$('#send').textContent=p.moved?'出發 →':'出發等路';}
@@ -71,8 +73,9 @@ function render(queues=true){
 function clearWork(){clearTimeout(timer);timer=null;for(const a of $('#flights').getAnimations({subtree:true}))a.cancel();$('#flights').replaceChildren();}
 function clearEffects(){relayTotal=0;relayMarks.clear();selectedColumn=null;}
 function closeDialogs(){for(const d of document.querySelectorAll('dialog[open]'))d.close();}
-function fly(e){if($('#motion').checked||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const a=$(`[data-pixel="${e.pixel}"]`).getBoundingClientRect(),b=$(`[data-slot="${e.slot}"]`).getBoundingClientRect(),bot=document.createElement('span');bot.className='bot';bot.innerHTML='<img src="movers.svg" alt="">';$('#flights').append(bot);const animation=bot.animate([{transform:`translate(${a.x+a.width/2-10}px,${a.y}px)`,opacity:1},{transform:`translate(${b.x+b.width/2-10}px,${b.y+5}px)`,opacity:0}],{duration:400,easing:'ease-out'});animation.onfinish=()=>bot.remove();}
-function schedule(){if(timer===null)timer=setTimeout(tick,difficulty==='cozy'?180:100);}
+function fly(e){if($('#motion').checked||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const a=$('[data-pixel="'+e.pixel+'"]').getBoundingClientRect(),b=$('[data-slot="'+e.slot+'"]').getBoundingClientRect(),bot=document.createElement('span');bot.className='bot';bot.innerHTML='<img src="movers.svg" alt="">';bot.style.setProperty('--cargo',{A:'#eac56a',B:'#e897a5',C:'#71b5cf',D:'#619b80'}[e.color]);$('#flights').append(bot);const x1=a.x+a.width/2-12,y1=a.y-5,x2=b.x+b.width/2-12,y2=b.y+5,top=Math.min(y1,y2)-30;
+ const animation=bot.animate([{transform:'translate3d('+x1+'px,'+y1+'px,0) scale(.7)',opacity:0},{transform:'translate3d('+(x1+(x2-x1)*.35)+'px,'+top+'px,0) scale(1)',opacity:1,offset:.35},{transform:'translate3d('+x2+'px,'+y2+'px,0) scale(.55)',opacity:0}],{duration:420,easing:'cubic-bezier(.25,.6,.35,1)'});animation.onfinish=animation.oncancel=()=>bot.remove();}
+function schedule(){if(!document.hidden&&timer===null)timer=setTimeout(tick,difficulty==='cozy'?180:100);}
 function tick(){timer=null;const before=jobs(g),e=step(g);if(e){const opened=relaySlots(before,g);if(opened.length){opened.forEach(i=>relayMarks.add(i));relayTotal+=opened.length;$('#feedback').textContent='接力開路！泊位 '+opened.map(i=>i+1).join('、')+' 的隊伍動起來了。';}else if(e.finished)$('#feedback').textContent=label(e.color)+'隊裝滿，空出泊位。';render(false);if(opened.length&&!$('#motion').checked&&!matchMedia('(prefers-reduced-motion: reduce)').matches){for(const a of $('#relay-badge').getAnimations())a.cancel();$('#relay-badge').animate([{transform:'scale(1)'},{transform:'scale(1.1)'},{transform:'scale(1)'}],{duration:280});}fly(e);}const phase=state(g);if(phase==='won'&&!announcedWin){clearHint();selectedColumn=null;announcedWin=true;wins.add(g.level);render();$('#win-title').textContent='第'+(g.level+1)+'關，順利搬空！';$('#next').textContent=g.level<9?'下一張圖 →':'回第一張圖';$('#win').showModal();}else if(phase==='moving')schedule();else if(hintPending)requestHint();}
 function retry(){clearHint();clearWork();closeDialogs();clearEffects();reset(g);announcedWin=false;$('#feedback').textContent='同圖、同隊列重來，復原已補回。';render();}
 function changeLevel(i){clearHint();clearWork();closeDialogs();clearEffects();selected=i;g=games[i];announcedWin=state(g)==='won';previewEntry='all';$('#feedback').textContent='先點隊伍看預演，再按出發。';render();if(state(g)==='moving')schedule();}
@@ -92,5 +95,7 @@ $('#game').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  case'new-set':{let seed=freshSeed();if(seed===setSeed)seed=(seed+1)>>>0;newGroup(seed);break;}
  }});
 $('#entry-select').addEventListener('change',e=>{previewEntry=e.target.value;render(false);});
-$('#motion').checked=matchMedia('(prefers-reduced-motion: reduce)').matches;$('#motion').addEventListener('change',e=>{document.body.classList.toggle('reduced',e.target.checked);if(e.target.checked)$('#flights').replaceChildren();});document.body.classList.toggle('reduced',$('#motion').checked);$('#color-key').innerHTML=Object.entries(COLORS).map(([c,d])=>`<span class="color-${c}">${d.name} ${d.symbol}</span>`).join('');
+$('#motion').checked=matchMedia('(prefers-reduced-motion: reduce)').matches;$('#motion').addEventListener('change',e=>{document.body.classList.toggle('reduced',e.target.checked);if(e.target.checked){for(const a of $('#flights').getAnimations({subtree:true}))a.cancel();$('#flights').replaceChildren();}});document.body.classList.toggle('reduced',$('#motion').checked);$('#color-key').innerHTML=Object.entries(COLORS).map(([c,d])=>`<span class="color-${c}">${d.name} ${d.symbol}</span>`).join('');
 const requested=new URL(location.href).searchParams.get('seed');newGroup(requested!==null&&/^\d{1,10}$/.test(requested)?Number(requested):freshSeed());
+
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(timer);timer=null;for(const a of $('#flights').getAnimations({subtree:true}))a.cancel();}else if(state(g)==='moving')schedule();});

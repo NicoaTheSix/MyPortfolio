@@ -1,0 +1,16 @@
+/* Shared presentation only; controls keep their original hit regions and semantics. */
+button{transition:transform 140ms ease,background-color 160ms ease,border-color 160ms ease,box-shadow 160ms ease}
+.pixel-companion{animation:companion-breathe 3.4s ease-in-out infinite}
+@keyframes companion-breathe{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-3px,0)}}
+dialog[open] .art-result,[data-state=ended] .art-result{animation:result-celebrate 650ms cubic-bezier(.2,.8,.2,1) 2}
+@keyframes result-celebrate{0%,100%{translate:0 0}35%{translate:0 -8px}65%{translate:0 -2px}}
+.bot{width:24px;height:24px;contain:layout style;backface-visibility:hidden}
+.bot::after{content:'';position:absolute;right:-2px;bottom:0;width:7px;height:7px;background:var(--cargo,#eac56a);border:1px solid #29344b;box-shadow:1px 2px 0 #29344b30}
+#question{transform-origin:50% 25%}.feedback.correct{border-color:#305f62}
+.answers button[data-correct]{animation:answer-confirm 280ms ease-out}
+@keyframes answer-confirm{40%{box-shadow:0 0 0 4px #64918740;transform:translateY(-2px)}}
+body.reduced *,body[data-motion=off] *,[data-motion=off] .pixel-companion{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+body.motion-suspended .pixel-companion{animation-play-state:paused!important}
+progress::-webkit-progress-value{transition:width 80ms linear}

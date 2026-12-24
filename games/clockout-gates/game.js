@@ -1,13 +1,13 @@
 import {DURATION,STEPS,LIMITS,createRun,tick,act,view,cue,token,useCard,pause,resume,withinLimits,retryScene} from './rules.js?v=pixel1';
-import {makeScene} from './scene.js?v=art2';
-console.info('[0/3] Inputs:',location.href,import.meta.url,new URL('./rules.js?v=pixel1',import.meta.url).href,new URL('./scene.js?v=art2',import.meta.url).href);
+import {makeScene} from './scene.js?v=smooth1';
+console.info('[0/3] Inputs:',location.href,import.meta.url,new URL('./rules.js?v=pixel1',import.meta.url).href,new URL('./scene.js?v=smooth1',import.meta.url).href);
 console.info('[0/3] Output:',location.href,'original game graphics and in-memory state; no files, storage or transmission.');
 const $=s=>document.querySelector(s),root=$('[data-game]'),buttons=[...document.querySelectorAll('[data-lane]')];
 const scene=makeScene($('[data-scene]'));if(!scene){$('[data-scene]').hidden=true;$('[data-fallback]').hidden=false;}
 let run=null,timer=0,raf=0,lastFrame=0,shownStatus='ready',noticeId=-1,sound=false,audio=null,swipe=null;
 const reducedMedia=matchMedia('(prefers-reduced-motion: reduce)');let reduced=reducedMedia.matches;
-function frame(now){raf=0;if(run?.status!=='active'||reduced||document.hidden)return;if(now-lastFrame>32){scene?.render(run,reduced);lastFrame=now;}raf=requestAnimationFrame(frame);}
-function syncFrames(){cancelAnimationFrame(raf);raf=0;scene?.render(run,reduced);if(run?.status==='active'&&!reduced&&!document.hidden)raf=requestAnimationFrame(frame);}
+function frame(now){raf=0;if(run?.status!=='active'||reduced||document.hidden)return;const dt=lastFrame?Math.min(50,now-lastFrame):0;lastFrame=now;const visual={...run,elapsed:Math.min(DURATION,Math.max(run.elapsed,DURATION-(run.deadline-now)/(run.pace||1)))};scene?.render(visual,false,dt);raf=requestAnimationFrame(frame);}
+function syncFrames(){cancelAnimationFrame(raf);raf=0;lastFrame=0;scene?.render(run,reduced);if(run?.status==='active'&&!reduced&&!document.hidden)raf=requestAnimationFrame(frame);}
 function syncMotion(){root.dataset.motion=reduced?'off':'on';$('[data-reduce]').textContent=reduced?'啟用動態':'減少動態';$('[data-reduce]').setAttribute('aria-pressed',String(reduced));syncFrames();}
 $('[data-reduce]').addEventListener('click',()=>{reduced=!reduced;syncMotion();});reducedMedia.addEventListener('change',()=>{reduced=reducedMedia.matches;syncMotion();});syncMotion();
 function beep(good){if(!sound)return;try{const C=window.AudioContext||window.webkitAudioContext;if(!C)throw new Error('No audio');audio||=new C();if(audio.state==='suspended')audio.resume().catch(()=>{});const o=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime;o.type=good?'triangle':'sawtooth';o.frequency.setValueAtTime(good?650:140,now);o.frequency.exponentialRampToValueAtTime(good?850:75,now+.10);g.gain.setValueAtTime(.04,now);g.gain.exponentialRampToValueAtTime(.001,now+.13);o.connect(g);g.connect(audio.destination);o.start();o.stop(now+.14);}catch{sound=false;$('[data-sound]').textContent='音效不可用';$('[data-sound]').disabled=true;$('[data-sound]').setAttribute('aria-pressed','false');}}
