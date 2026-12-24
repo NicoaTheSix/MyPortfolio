@@ -14,6 +14,7 @@ types['.jpg']='image/jpeg';
 types['.pdf']='application/pdf';
 const publicFiles = new Set(['brand.css','index.html', 'styles.css', 'script.js', 'assets/portrait.png', 'assets/business-card.png', 'assets/services-poster.png', 'assets/favicon.svg', 'assets/social-linkedin.png', 'assets/social-github.png', 'assets/social-medium.png', 'assets/social-youtube.png']);
 for(const file of ['pixel-party.css','pixel-party.js','arcade-art.js','arcade-skin.css'])publicFiles.add('games/'+file);
+for(const file of ['index.html','game.css','game.js','rules.js','notation.js','art.js','sprout.svg'])publicFiles.add('games/sightread/'+file);
 publicFiles.add('games/suitcase-sit/coach.js');
 for(const file of ['index.html','game.css','bureau.svg','game.js','rules.js'])publicFiles.add('games/button-bureau/'+file);
 for(const file of ['index.html','game.css','game.js','rules.js','scene.js','elevator.svg'])publicFiles.add('games/clockout-gates/'+file);

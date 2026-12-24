@@ -563,3 +563,7 @@ node .\prepare-portfolio-locales.mjs 'C:\素材\services-en.png' 'C:\素材\busi
 ## 下班乘法門（獨立遊戲）
 
 新增 `/MyPortfolio/games/clockout-gates/`，20秒跑向電梯、三組左右門，可水平滑動或按鈕選門，預覽算術後果並在結算看到成功／失敗及路線。手寫原創Canvas走廊、跑者與SVG電梯標誌，不登入、不追蹤。既有《下班補件地獄》完整保留、Motion Lab維持下架。流程與絕對輸入輸出見 [遊戲README](games/clockout-gates/README.md)，測後依指示獨立部署；正式版號維持v1.39。
+
+## 豆芽視譜室（本機預覽，尚未部署）
+
+新增雙語首頁入口與 `/MyPortfolio/games/sightread/`，以五階無聲獨立卡片練習音名、譜號、加線、音值、等拍點按、調號、同時音程及雙譜表和弦。原創像素貓頭鷹場景與清晰 SVG 樂譜分開繪製。提供無限練習、60秒挑戰、免費重試、首次作答統計、本機進度與清除。沒有原創旋律、譜例序列、音訊、MIDI 或外部素材。流程、絕對輸入輸出與檢查見 [遊戲 README](games/sightread/README.md)。只在獨立分支 `codex/sightread-game` 驗收；本次未授權公開部署，正式v1.39維持不變。

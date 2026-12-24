@@ -1,0 +1,62 @@
+{
+  "status": "pass",
+  "timestamp": "2026-12-24T13:11:35.303Z",
+  "checks": [
+    "pitch, clef, ledger and accidental fixtures",
+    "all five banks and every answer independently verified",
+    "correct, wrong, retry, assistance and practice for every stage",
+    "challenge clock, hidden/pause freeze, timeout and restart",
+    "steady-tap timing and free error recovery",
+    "save schema, corruption, sanitization, scope and no audio/network",
+    "pixel art pauses scheduling when hidden or reduced motion is enabled"
+  ],
+  "cards": 1108,
+  "levels": [
+    {
+      "level": 1,
+      "count": 7,
+      "topics": [
+        "note"
+      ]
+    },
+    {
+      "level": 2,
+      "count": 38,
+      "topics": [
+        "ledger",
+        "duration",
+        "pulse"
+      ]
+    },
+    {
+      "level": 3,
+      "count": 251,
+      "topics": [
+        "key",
+        "interval"
+      ]
+    },
+    {
+      "level": 4,
+      "count": 39,
+      "topics": [
+        "chord",
+        "voices"
+      ]
+    },
+    {
+      "level": 5,
+      "count": 773,
+      "topics": [
+        "key",
+        "chord",
+        "voices"
+      ]
+    }
+  ],
+  "limits": [
+    "No actual device hardware tested by this script",
+    "No continuous score performance, audio or MIDI",
+    "Browser entry-point QA recorded separately"
+  ]
+}
